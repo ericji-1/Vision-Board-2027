@@ -242,6 +242,56 @@ function movePiece(e){
 }
 function stopMove(){if(carry?.changed)save();carry=null;wall.classList.remove('moving');toolbar()}
 
+const defaultTopics=topics.slice()
+const titleOf=()=>b.heading||'Still Developing'
+const motto=()=>b.motto||'Do What Excites'
+function drawWords(){
+ $('editor').hidden=b===linked
+ document.querySelector('header h1').textContent=titleOf()
+ document.title=titleOf()+' · 2027'
+ function label(x,y,w,h,str,size=19,font='monospace',paper='#f5e7d0'){
+  ctx.save();ctx.fillStyle=paper;ctx.fillRect(x,y,w,h);ctx.fillStyle='#302419'
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=size+'px '+font
+  let lines=str.split('\n');lines.forEach((l,j)=>ctx.fillText(l,x+w/2,y+h/2+(j-(lines.length-1)/2)*size*1.08,w-9));ctx.restore()
+ }
+ const positions=[[113,56,99,32],[646,55,118,31],[1164,55,122,32],[100,462,115,33],[601,508,113,32],[1184,468,156,33]]
+ positions.forEach((p,i)=>{
+  topics[i]=b.labels?.[i]||defaultTopics[i]
+  themes.options[i+1].textContent=topics[i]
+  if(topics[i]!==defaultTopics[i])label(...p,topics[i])
+ })
+ if(b.motto&&b.motto!=='Do What Excites'){
+  ctx.save();ctx.translate(821,454);ctx.rotate(-.083)
+  label(-89,-68,178,135,b.motto,33,'Caveat,Georgia','#ffedaa');ctx.restore()
+ }
+ if(b.strength)label(1169,324,161,57,b.strength,22,'Caveat,Georgia')
+ if(b.money)label(1148,528,255,151,b.money,33,'Caveat,Georgia')
+ if(b.sketch)label(397,100,146,49,b.sketch,17,'Caveat,Georgia')
+ if(b!==original)label(685,890,289,25,titleOf()+' · 2027 · '+b.name,15,'Georgia','#e7bd76')
+}
+const fields=[['heading','Board title','Still Developing'],['name','Your name','Eric Ji'],['motto','Center sticky note','Do What Excites'],['strength','Gym note','Bench 315 lb'],['money','Money note','Spend less,\nearn more'],['sketch','Sketch heading','Tennis Serve\nBiomechanics']]
+function boardEditor(){
+ if(b===linked)return
+ if(!own()){
+  let draft=all.find(a=>a.personalDraft)
+  if(!draft){draft=cleanBoard(original);draft.personalDraft=true;all.push(draft)}
+  b=draft;save();paint()
+ }
+ toggleArrange(false)
+ show('Edit board','<small>PRIVATE COPY · THIS BROWSER</small><p>Edit a photo and its text, or change the words on the board.</p><button id=words class=dark>Board text & headings</button><button onclick="playOrigin()">Opening portrait</button><button onclick="backup()">Save backup</button>'+
+ topics.map((name,j)=>'<h3>'+esc(name)+'</h3>'+b.items.map((t,i)=>group(i)===j?'<button class=editRow onclick="edit('+i+',true)"><img alt="" src="'+(t?.pic||src(i))+'"><span>'+esc(t?.title||'Add goal')+'</span>›</button>':'').join('')).join(''))
+ $('words').onclick=editWords
+}
+function editWords(){
+ show('Board text',fields.map(([key,name,fallback],i)=>'<label class=inline>'+name+(i<2?'<input maxlength=32 id=w'+i+' value="'+esc(b[key]||fallback)+'">':'<textarea rows=2 maxlength=55 id=w'+i+'>'+esc(b[key]||fallback)+'</textarea>')+'</label>').join('')+'<h3>Section headings</h3>'+topics.map((v,i)=>'<label class=inline>'+esc(defaultTopics[i])+'<input maxlength=18 id=topic'+i+' value="'+esc(v)+'"></label>').join('')+'<button class=dark id=saveWords>Save text</button><button onclick="boardEditor()">Cancel</button>')
+ $('saveWords').onclick=()=>{
+  fields.forEach(([k,n,f],i)=>{let v=$('w'+i).value.trim().split(/\n/).slice(0,k==='sketch'||k==='strength'?2:3).join('\n');b[k]=v===f&&i>1?'':v||''})
+  b.name=b.name||'My year';b.labels=topics.map((_,i)=>$('topic'+i).value.trim()||defaultTopics[i])
+  save();paint();d.close();say('Text saved on this device')
+ }
+}
+$('editor').onclick=boardEditor
+
 function paint(){
  drawBacking()
  photos.forEach((r,i)=>{
@@ -267,8 +317,8 @@ function paint(){
  else if(!b.empty)renderPin(g,i,a,h)
  else{g.fillStyle='white';g.font='22px Georgia';g.fillText('◇',w/2-7,l/2)}
  })
- if(b!==original){for(let r of [[1166,310,169,78],[1142,507,268,189],[680,889,298,27]]){let [a,h,w,l]=r;ctx.fillStyle='#ecdabe';ctx.fillRect(...r);ctx.fillStyle='#49331c';ctx.font='italic 20px Georgia';ctx.textAlign='center';ctx.fillText(h==889?b.name+' · 2027':h==310?'Strength':'Independence',a+w/2,h+l/2+6,w-10);ctx.textAlign='left'}}
- $('quick').innerHTML='<div class=caption><small>'+esc(b.name.toUpperCase())+' · 2027</small>Do What Excites</div><nav aria-label="Zoom to theme">'+topics.map((topic,i)=>'<button onclick="focusArea('+i+')">'+topic+'</button>').join('')+'</nav>'
+ drawWords()
+ $('quick').innerHTML='<div class=caption><small>'+esc(b.name.toUpperCase())+' · 2027</small>'+esc(motto())+'</div><nav aria-label="Zoom to theme">'+topics.map((topic,i)=>'<button onclick="focusArea('+i+')">'+esc(topic)+'</button>').join('')+'</nav>'
  renderExtras();light();info.textContent='2027   /   '+b.name+(own()?' · Local copy':' · View only')
 }
 function move(){wall.classList.toggle('overview',z<=fit()*.98);liftPhoto(null);let a=stage.clientWidth,h=stage.clientHeight;x=W*z<a?(a-W*z)/2:Math.min(0,Math.max(a-W*z,x));y=H*z<h?(h-H*z)/2:Math.min(0,Math.max(h-H*z,y));wall.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'}
@@ -389,7 +439,7 @@ function card(i){
  const openingCard=!d.open,t=b.items[i]
  resetLift();if(!t)return own()?edit(i):undefined
  const list=t.tasks.map((task,j)=>'<p><input type=checkbox id="step'+j+'" aria-label="'+esc(task)+'" '+(t.done[j]?'checked ':'')+(own()?'':'disabled')+' onchange="tick('+i+','+j+',this.checked)"><label for="step'+j+'">'+esc(task)+'</label></p>').join('')
- show(t.title,'<small>'+topics[group(i)].toUpperCase()+' · '+(i+1)+' / 18</small><div class="exposed"><img id=exposure alt="'+esc(t.title)+'" src="'+visibleImage(t,i)+'" style="filter:'+filmFilter(t)+'"><span id=stamp></span></div><div id=statusline aria-live=polite></div>'+list+'<div id=afterFilm></div><p class=reflection>'+esc(t.note)+'</p><div id=actions></div><button id=nextCard>Next photo</button>')
+ show(t.title,'<small>'+esc(topics[group(i)].toUpperCase())+' · '+(i+1)+' / 18</small><div class="exposed"><img id=exposure alt="'+esc(t.title)+'" src="'+visibleImage(t,i)+'" style="filter:'+filmFilter(t)+'"><span id=stamp></span></div><div id=statusline aria-live=polite></div>'+list+'<div id=afterFilm></div><p class=reflection>'+esc(t.note)+'</p><div id=actions></div><button id=nextCard>Next photo</button>')
  $('nextCard').onclick=()=>card((i+1)%18)
  details(i)
  if(openingCard&&!matchMedia('(prefers-reduced-motion: reduce)').matches)reveal(i)
@@ -417,8 +467,11 @@ function tick(i,j,v){
  if(!old&&completed(t)){flashFilm(im);if(sound)paper()}
 }
 
-function edit(i){let t=b.items[i]||{tasks:[]};show('The Darkroom','<label>Goal<input id=goal maxlength=65 value="'+esc(t.title)+'"></label><label>Milestones · one per line<textarea rows=4 id=tasks>'+esc(t.tasks.join('\n'))+'</textarea></label><label>Reflection<textarea id=note>'+esc(t.note)+'</textarea></label><p><input type=checkbox id=color '+(t.color?'checked':'')+'>Existing memory · full color</p><button class=dark id=commit>Save card</button>')
-$('commit').onclick=()=>{let a=$('tasks').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!a.length||!goal.value.trim())return alert('Enter a goal and at least one milestone.');let r=b.items[i]={...t,title:goal.value.trim(),tasks:a,done:a.map((s,i)=>!!t.done?.[s===t.tasks[i]?i:t.tasks.indexOf(s)]),note:note.value,color:color.checked};updateDate(r);save();paint();card(i)}}
+function edit(i,fromEditor=false){if(!own())return;let t=b.items[i]||{tasks:[]},photo=t.pic;show('Edit photo & text','<img id=editPreview alt="Vision photo" src="'+(photo||src(i))+'"><button id=swap>Change image</button><button id=resetImage>Use template</button>'+'<label>Goal<input id=goal maxlength=65 value="'+esc(t.title)+'"></label><label>Milestones · one per line<textarea rows=4 id=tasks>'+esc(t.tasks.join('\n'))+'</textarea></label><label>Reflection<textarea id=note>'+esc(t.note)+'</textarea></label><p><input type=checkbox id=color '+(t.color?'checked':'')+'>Existing memory · full color</p><button class=dark id=commit>Save card</button>')
+$('swap').onclick=()=>upload(url=>{if(!$('editPreview'))return;photo=url;$('editPreview').src=url;$('color').checked=true},false)
+$('resetImage').onclick=()=>{photo=undefined;$('editPreview').src=src(i);$('color').checked=false}
+if(fromEditor)$('commit').insertAdjacentHTML('afterend','<button onclick="boardEditor()">Cancel</button>')
+$('commit').onclick=()=>{let a=$('tasks').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!a.length||!goal.value.trim())return alert('Enter a goal and at least one milestone.');let r=b.items[i]={...t,pic:photo,paper:photo?false:t.paper,title:goal.value.trim(),tasks:a,done:a.map((s,i)=>!!t.done?.[s===t.tasks[i]?i:t.tasks.indexOf(s)]),note:note.value,color:color.checked};updateDate(r);save();paint();if(fromEditor)boardEditor();else card(i)}}
 function start(){show('The Darkroom','<label>Board name<input maxlength=32 id=who placeholder="Your name"></label><p>Start a board in this browser. Each milestone brings a little color back into your photos.</p><button onclick="make(3)">Edit a copy of Eric’s goals</button><button onclick="make(0)">Use the six themed clusters</button><button onclick="make(1)">Empty photo slots</button><button onclick="make(2)">Guide me</button>')}
 function make(mode){toggleArrange(false);historyBack=[];historyForward=[];let n=who.value.trim()||'My year';b={id:Date.now(),name:n,items:Array(18).fill(null),pins:[],empty:mode===1};if(mode===0)b.items=original.items.map((t,i)=>({title:topics[group(i)]+' goal',tasks:['Choose a goal','Take the first step','Document it'],done:[],paper:false}));if(mode===3)b.items=original.items.map((t,i)=>t?{title:t.title,tasks:[...t.tasks],done:[],color:false,paper:false}:null);all.push(b);save();paint();overview();d.close();if(mode===2)guide(0);else say('Open a photo to start your checklist')}
 const prompts=[
@@ -473,7 +526,7 @@ async function copyText(value,field){
 }
 
 function use(i){toggleArrange(false);historyBack=[];historyForward=[];b=i<0?original:all[i];paint();overview();d.close()}
-function boards(){show('Still Developing','<p>Do What Excites · 2027</p><button onclick="playOrigin()">Opening portrait</button><button onclick="cloudMenu()">Cloud &amp; sharing</button><button onclick="loadBackup()">Import backup</button><button onclick="use(-1)">Eric Ji · View only</button>'+all.map((a,i)=>'<button onclick="use('+i+')">'+esc(a.name)+'</button>').join('')+'<p>Choose a theme to zoom in. Drag to explore. Select a photo to flip it or a pin to replace it on your copy.</p><button onclick="sound=!sound;boards()">Sound · '+(sound?'on':'off')+'</button><hr>'+topics.map((s,g)=>'<details><summary>'+s+'</summary>'+photos.map((r,i)=>group(i)==g?'<button onclick="card('+i+')">'+esc(b.items[i]?.title||'Add photo goal')+'</button>':'').join('')+'</details>').join(''))}
+function boards(){show(titleOf(),'<p>'+esc(motto())+' · 2027</p><button onclick="tray()">Photo tray</button><button onclick="playOrigin()">Opening portrait</button><button onclick="cloudMenu()">Cloud &amp; sharing</button><button onclick="loadBackup()">Import backup</button><button onclick="use(-1)">Eric Ji · View only</button>'+all.map((a,i)=>'<button onclick="use('+i+')">'+esc(a.name)+'</button>').join('')+'<p>Choose a theme to zoom in. Drag to explore. Select a photo to flip it or a pin to replace it on your copy.</p><button onclick="sound=!sound;boards()">Sound · '+(sound?'on':'off')+'</button><hr>'+topics.map((s,g)=>'<details><summary>'+esc(s)+'</summary>'+photos.map((r,i)=>group(i)==g?'<button onclick="card('+i+')">'+esc(b.items[i]?.title||'Add photo goal')+'</button>':'').join('')+'</details>').join(''))}
 menu.onclick=boards;create.onclick=start
 function tape(){show('2027 Mixtape','<p>Paste a Spotify playlist link. Update the tracklist in Spotify throughout the year.</p><input id=link placeholder="https://open.spotify.com/playlist/…" value="'+esc(b.url)+'"><button id=play>Open playlist</button><div id=player></div>');$('play').onclick=()=>{let m=link.value.match(/^https:\/\/open.spotify.com\/playlist\/([a-zA-Z0-9]+)/);if(!m)return alert('Paste a Spotify playlist link.');if(own()){b.url=link.value;save()}player.innerHTML='<iframe width="100%" height="160" frameborder="0" allow="encrypted-media; autoplay" src="https://open.spotify.com/embed/playlist/'+m[1]+'"></iframe><a target="_blank" href="https://open.spotify.com/playlist/'+m[1]+'">Listen in Spotify</a>'};if(b.url)$('play').click()}
 music.onclick=tape
@@ -495,20 +548,20 @@ async function wallpaper(phone){
  if(!phone)g.drawImage(board,0,0,t.width,t.height)
  else{
   g.fillStyle='#efe6d7';g.fillRect(0,0,t.width,t.height);g.fillStyle='#352e23';g.textAlign='center'
-  g.font='italic 116px Georgia';g.fillText('Still Developing',720,520)
+  g.font='italic 116px Georgia';g.fillText(titleOf(),720,520,1320)
   g.font='34px monospace';g.fillText('2 0 2 7',720,613)
   g.save();g.shadowColor='#30180255';g.shadowBlur=30;g.shadowOffsetY=12;g.drawImage(board,36,725,1368,770);g.restore()
   const photosUsed=b.items.map((t,i)=>t&&!b.hide?.[i]?i:-1).filter(i=>i>=0).sort((a,c)=>Number(!!(b.items[c].pic||actual(b.items[c])))-Number(!!(b.items[a].pic||actual(b.items[a])))).slice(0,6)
   photosUsed.forEach((i,j)=>{const im=pieces[i].surface,k=Math.min(410/im.width,370/im.height)
    g.save();g.translate(265+j%3*455,1810+Math.floor(j/3)*430);g.rotate((j%2?1:-1)*.035);g.shadowColor='#30180255';g.shadowBlur=16;g.shadowOffsetY=7;g.drawImage(im,-im.width*k/2,-im.height*k/2,im.width*k,im.height*k);g.restore()})
-  g.font='500 110px Caveat';g.fillText('Do What Excites',720,2660)
+  g.font='500 110px Caveat';g.fillText(motto().replaceAll('\n',' '),720,2660,1300)
  }
  t.toBlob(blob=>saveBlob(blob,phone?'Still-Developing-Phone.png':'Still-Developing-Desktop.png'))
 }
 async function book(){
  await ready()
  const rows=b.items.map((t,i)=>t&&!b.hide?.[i]?{t,i}:null).filter(Boolean)
- album.innerHTML='<section><small>2027 · PHOTO ALBUM</small><h1>Still Developing</h1><p>'+esc(b.name)+'</p><img src="'+snapshot()+'"><p class=journal>Do What Excites</p><p>'+rows.filter(v=>completed(v.t)).length+' of '+rows.length+' goals developed</p></section>'+rows.map(({t,i},n)=>'<section><small>'+esc(topics[group(i)])+' &nbsp; / &nbsp; '+esc(t.date||'2027')+'</small><h2>'+esc(t.title)+'</h2>'+(actual(t)?compareHTML(t,i):'<img style="filter:'+filmFilter(t)+'" src="'+(t.pic||src(i))+'">')+t.tasks.map((s,j)=>'<p>'+(t.done[j]?'✓ ':'○ ')+esc(s)+'</p>').join('')+'<p>'+esc(t.note)+'</p><p class=journal>'+esc(completed(t)?t.reflection:'')+'</p>'+(n===rows.length-1?'<div class=end>The year is over. You’re still developing.</div>':'')+'</section>').join('')
+ album.innerHTML='<section><small>2027 · PHOTO ALBUM</small><h1>'+esc(titleOf())+'</h1><p>'+esc(b.name)+'</p><img src="'+snapshot()+'"><p class=journal>'+esc(motto())+'</p><p>'+rows.filter(v=>completed(v.t)).length+' of '+rows.length+' goals developed</p></section>'+rows.map(({t,i},n)=>'<section><small>'+esc(topics[group(i)])+' &nbsp; / &nbsp; '+esc(t.date||'2027')+'</small><h2>'+esc(t.title)+'</h2>'+(actual(t)?compareHTML(t,i):'<img style="filter:'+filmFilter(t)+'" src="'+(t.pic||src(i))+'">')+t.tasks.map((s,j)=>'<p>'+(t.done[j]?'✓ ':'○ ')+esc(s)+'</p>').join('')+'<p>'+esc(t.note)+'</p><p class=journal>'+esc(completed(t)?t.reflection:'')+'</p>'+(n===rows.length-1?'<div class=end>The year is over. You’re still developing.</div>':'')+'</section>').join('')
  await Promise.all([...album.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));d.close();setTimeout(()=>print(),120)
 }
 
@@ -531,6 +584,8 @@ function cleanBoard(raw){
   if(Array.isArray(q)&&q.length===5&&q.every(Number.isFinite)&&q[2]>0&&q[2]<=600&&q[3]>0&&q[3]<=600)result.layout[i]=limit(q)
   if(raw.hide?.[i])result.hide[i]=true
  }
+ for(const [k] of fields)if(k!=='name')result[k]=pick(raw[k],60)
+ result.labels=defaultTopics.map((v,i)=>pick(raw.labels?.[i],18)||v)
  return result
 }
 function loadBackup(){
@@ -594,7 +649,7 @@ function playOrigin(){
  overview()
  const cover=document.createElement('div')
  cover.id='origin'
- cover.innerHTML='<div class="print"><button id="physical" aria-label="Add portrait"></button><div id="portraitTools"></div></div><div class="originText"><small>ERIC JI &nbsp; / &nbsp; 2027</small><h2>Still Developing</h2><p>I collect pins from places I’ve been.<br>This year, I’m making room for places I want to go.</p><button class="dark" id="enterYear">Explore 2027</button></div>'
+ cover.innerHTML='<div class="print"><button id="physical" aria-label="Add portrait"></button><div id="portraitTools"></div></div><div class="originText"><small>'+esc(b.name.toUpperCase())+' &nbsp; / &nbsp; 2027</small><h2>'+esc(titleOf())+'</h2><p>I collect pins from places I’ve been.<br>This year, I’m making room for places I want to go.</p><button class="dark" id="enterYear">Explore 2027</button></div>'
  stage.insertBefore(cover,skip);wall.inert=true
  const frame=$('physical'),tools=$('portraitTools'),storageKey='sd:portrait-v1'
  let portrait=''
@@ -608,7 +663,7 @@ function playOrigin(){
    change.textContent='Change';change.onclick=()=>frame.click()
    remove.textContent='Remove';remove.onclick=()=>{try{localStorage.removeItem(storageKey)}catch{}portrait='';drawPortrait()}
    tools.append(change,remove)
-  }else{frame.innerHTML='<div class="initial">EJ<span>DO WHAT EXCITES</span></div>';tools.textContent='Add portrait · this device'}
+  }else{frame.innerHTML='<div class="initial">'+esc(b.name.split(/\s+/).slice(0,2).map(a=>a[0]).join('').toUpperCase())+'<span>'+esc(motto().toUpperCase())+'</span></div>';tools.textContent='Add portrait · this device'}
  }
  frame.onclick=()=>{clearTimeout(cover.delay);upload(url=>{
   portrait=url;drawPortrait()

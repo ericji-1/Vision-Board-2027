@@ -165,3 +165,13 @@ body:has(#wall.arranging) #tip{bottom:auto;top:78px;height:max-content}
  #physical{max-width:31dvh}
  #origin{gap:12px}
 }
+#content .editRow{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:7px}
+#content .editRow img{width:64px;height:48px;margin:0;object-fit:cover}
+.editRow span{flex:1}
+#content #editPreview{max-height:19dvh;margin:0 auto}
+#content .inline{display:block;margin-top:12px}
+header h1{overflow:hidden;text-overflow:ellipsis;max-height:2.4em;overflow-wrap:anywhere}
+header div{flex-shrink:0}
+#editor{background:#efe0c6}
+@media(max-width:520px){#trayBtn{display:none}}
+@media(max-width:920px){#info{display:none}}
