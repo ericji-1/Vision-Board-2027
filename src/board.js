@@ -1,0 +1,710 @@
+
+const base=new Image;base.src='data:image/jpeg;base64,'+`
+{{corkboard.jpg}}
+`.trim()
+const $=id=>document.getElementById(id),ctx=c.getContext('2d'),W=1672,H=941,esc=s=>String(s??'').replace(/[&<>"']/g,a=>'&#'+a.charCodeAt()+';')
+const topics=['Build','Become','Strength','Explore','Connect','Independence'],areas=[[75,40,490,370],[595,40,500,350],[1110,45,505,355],[55,450,490,410],[555,505,580,365],[1170,450,450,385]]
+const photos=[[109,109,260,154],[135,285,121,94],[305,299,124,84],[626,106,236,187],[657,318,147,53],[912,88,139,124],[878,235,126,102],[1157,110,282,194],[1484,117,110,112],[1455,265,126,105],[96,525,264,189],[411,518,110,115],[376,666,111,72],[586,571,261,157],[875,560,212,165],[610,749,211,88],[1139,701,116,80],[1269,713,114,82]]
+const pins=[[461,316,69,66],[546,392,103,65],[1008,259,78,82],[1352,330,97,60],[976,386,76,61],[1079,429,59,56],[845,752,92,82],[1181,792,79,72]]
+const titles=['Launch our app','Ship the first build','Work with tennis pros','Statistics at Purdue','Study consistently','Explore premed','Learn about medicine','Bench 315 lb','Build healthier habits','Train consistently','Back to the mountains','Hike the Norwegian fjords','See a new concert','Make time for family','Make friends and go on dates','Dinner in Shanghai','Spend less','Earn more']
+const steps=['Ask teammates what they want to fix|Test a serve on court|Collect feedback','Build the first prototype|Test with players|Launch the app','Show a coach|Arrange a pro trial|Agree on a partnership','Choose a tennis question|Analyze the data|Share my findings','Block study time|Keep it for a month','Meet a premed advisor|Map out prerequisites','Talk to a physician|Reflect on the experience','Log my baseline|Reach 275|Reach 315','Plan meals|Cook consistently','Schedule sessions|Review my training log','Choose a friend to travel with|Set dates|Take the photo','Choose a route|Book the trip|Reach the viewpoint','Find a show|Go with friends','Call home|Plan a weekend together','Invite a teammate to hit|Organize a weekend trip|Ask someone on a date','Call family in Shanghai|Book the trip|Share a meal','Review expenses|Set a budget','Choose an income project|Earn my first dollar']
+const memories={"3": "data:image/webp;base64,{{bell-tower.webp}}", "7": "data:image/webp;base64,{{bench.webp}}", "10": "data:image/webp;base64,{{mountains.webp}}", "13": "data:image/webp;base64,{{family.webp}}", "15": "data:image/webp;base64,{{shanghai.webp}}"}
+const reflections=["Club tennis gave me friends at Purdue. Now I want to bring our app to the courts and see if it helps someone fix their serve.", "My friends and I want to launch our biomechanics app in 2027. I want a player to see what to change before their next rep.", "I\u2019d love to watch a pro try our app and hear what they notice that we missed.", "I came to Purdue to study statistics. This year I want to use it to answer a question from the tennis court.", "I want to sit down and study on an ordinary Tuesday, even when the exam is weeks away.", "My family\u2019s experiences with health made me curious about medicine. I want to give myself a chance to find out if it fits.", "I want to hear what an ordinary day in medicine looks like, including the parts I wouldn\u2019t see in class.", "Three plates on each side. I want a photo from the day I finally get that rep.", "I want a few meals I actually like making, even on a busy week.", "I want the energy to say yes when someone asks if I\u2019m up for a hike.", "I already have this photo with a friend in the mountains. In 2027, I want to take another one in Norway.", "Pick a trail with a view of the fjords and make the trip happen.", "I want a song on my playlist that takes me right back to the crowd.", "Even when school gets busy, I want to know what\u2019s happening at home.", "I want to be the person who gets the plan out of the group chat. And when I like someone, I want to ask them out.", "When I picture going back to Shanghai, I see the skyline first. Then I think about everyone I want to sit down with for dinner.", "I\u2019d like to spend less on things I forget about and save more for trips I\u2019ll remember.", "I want to earn enough from something I build to help pay for my next trip."]
+const group=i=>[0,0,0,1,1,1,1,2,2,2,3,3,3,4,4,4,5,5][i]
+let original={name:'Eric Ji',items:photos.map((r,i)=>({title:titles[i],tasks:steps[i].split('|'),done:[],color:i===0||!!memories[i],pic:memories[i],note:reflections[i]})),pins:[]},b=original,db,all=[],z=1,x=0,y=0,drag,timer,imgs={},snap=[],sound=false
+const own=()=>b!==original&&b!==linked, req=indexedDB.open('still2027',1)
+req.onupgradeneeded=()=>req.result.createObjectStore('boards',{keyPath:'id'})
+req.onsuccess=()=>{db=req.result;let r=db.transaction('boards').objectStore('boards').getAll();r.onsuccess=()=>all=r.result}
+function save(){if(!own())return;if(!db)return say('Storage unavailable. Export before leaving.');let t=db.transaction('boards','readwrite');t.objectStore('boards').put(b);t.onabort=()=>say('Storage full. Export before leaving.')}
+function say(s){clearTimeout(timer);tip.innerHTML='<span>'+esc(s)+'</span>';timer=setTimeout(()=>tip.innerHTML='',3600)}
+const crops=[];function src(i){if(crops[i])return crops[i];let a=photos[i],t=document.createElement('canvas');t.width=a[2];t.height=a[3];t.getContext('2d').drawImage(base,...a,0,0,a[2],a[3]);return crops[i]=t.toDataURL()}
+function image(url){if(!imgs[url]){let im=imgs[url]=new Image;im.onload=()=>paint();im.src=url}return imgs[url]}
+// The fixed cork surface is built once in board coordinates.
+let backing
+function drawBacking(){
+ if(backing){ctx.drawImage(backing,0,0);return}
+ backing=document.createElement('canvas');backing.width=W;backing.height=H
+ const g=backing.getContext('2d')
+ g.drawImage(base,0,0)
+ g.save()
+ g.beginPath();g.moveTo(39,36);g.lineTo(1631,34);g.lineTo(1632,886);g.lineTo(39,886);g.closePath();g.clip()
+ let seed=2719
+ function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ const sample=[[245,409],[455,396],[241,408],[1345,390],[1500,398],[938,458],[991,462],[1455,397],[1388,393],[454,401]]
+ const tile=document.createElement('canvas');tile.width=tile.height=76
+ const tc=tile.getContext('2d'),mask=tc.createRadialGradient(38,38,28,38,38,38)
+ mask.addColorStop(0,'#000');mask.addColorStop(1,'#0000')
+ const stamps=sample.map(([x,y])=>{
+  const stamp=document.createElement('canvas');stamp.width=stamp.height=76
+  let p=stamp.getContext('2d')
+  p.drawImage(base,x,y,76,76,0,0,76,76)
+  p.globalCompositeOperation='destination-in';p.fillStyle=mask;p.fillRect(0,0,76,76)
+  return stamp
+ })
+ g.fillStyle='#af7042';g.fillRect(0,0,W,H)
+ for(let y=28;y<920;y+=36)for(let x=26;x<1670;x+=36){
+  g.save();g.translate(x+Math.floor(rand()*7),y+Math.floor(rand()*7));g.rotate(Math.floor(rand()*4)*Math.PI/2)
+  g.drawImage(stamps[Math.floor(rand()*stamps.length)],-38,-38);g.restore()
+ }
+ let light=g.createLinearGradient(0,0,W,H)
+ light.addColorStop(0,'#fff3cf28');light.addColorStop(.44,'#ffc88706');light.addColorStop(1,'#2b12052a')
+ g.fillStyle=light;g.fillRect(0,0,W,H)
+ for(const [x,y,u,v,length] of [[40,0,72,0,1],[1632,0,1612,0,1],[0,35,0,64,1],[0,886,0,869,1]]){
+  let shade=g.createLinearGradient(x,y,u,v);shade.addColorStop(0,'#210e04a0');shade.addColorStop(length,'#210e0400');g.fillStyle=shade;g.fillRect(0,0,W,H)
+ }
+ g.restore()
+ // Repair the bottom frame under the old image's baked-in toolbar.
+ g.drawImage(base,268,885,188,20,46,885,188,20)
+ function detail(path){
+  const shape=new Path2D(path)
+  g.save();g.shadowColor='#30160062';g.shadowBlur=6;g.shadowOffsetY=4;g.fillStyle='#b69169';g.fill(shape);g.restore()
+  g.save();g.clip(shape);g.drawImage(base,0,0)
+  // Keep the paper continuous behind the independently moving tennis print.
+  if(path.startsWith('M393 94')){
+   g.drawImage(base,394,245,24,28,393,285,24,28)
+   g.drawImage(base,457,251,28,28,417,285,24,28)
+   g.drawImage(base,441,294,39,11,433,291,11,19)
+   g.strokeStyle='#5b473c88';g.lineWidth=.8;g.beginPath();g.moveTo(426,288);g.lineTo(441,288);g.stroke()
+   g.strokeStyle='#473630';g.lineWidth=1.25;g.beginPath();g.moveTo(421.5,284.5);g.lineTo(421,287);g.lineTo(427,287);g.lineTo(427.5,284.5);g.stroke()
+  }
+  g.restore()
+ }
+ for(const path of [
+ 'M113 57L211 56L211 87L114 89Z','M647 55H762V85H647Z','M1165 55H1285V86H1165Z',
+ 'M101 463L213 461L214 493L101 495Z','M601 510L711 507L712 538L602 541Z','M1185 469L1339 468V500H1185Z',
+ 'M393 94L454 94Q460 74 468 94L550 96L542 300Q540 310 526 309L394 307Z',
+ 'M1169 310L1246 310Q1254 298 1261 310H1332L1334 386H1166Z',
+ 'M721 375L815 368Q822 356 830 367L919 360L928 521Q844 552 732 544Z',
+ 'M101 752L154 747Q161 735 168 746L246 743L253 825L105 835Z',
+ 'M274 761L294 752L421 748L432 761L437 834L286 842L276 833Z',
+ 'M1413 502L1482 502Q1490 489 1498 501L1584 501L1574 674L1419 666Z',
+ 'M1141 513L1322 510Q1330 497 1337 510L1406 511L1417 688L1146 684Z',
+ 'M1410 716Q1410 706 1427 705L1428 697L1519 699L1546 706L1573 707L1580 716L1574 828L1559 840L1547 856L1490 856L1467 839L1417 837L1399 822Z'
+ ])detail(path)
+ g.save();g.strokeStyle='#261f19';g.lineWidth=5;g.beginPath();g.moveTo(1540,708);g.bezierCurveTo(1650,696,1644,863,1533,858);g.bezierCurveTo(1452,885,1326,856,1405,795);g.stroke();g.restore()
+ ctx.drawImage(backing,0,0)
+}
+const pinCuts=[
+ 'M462 372L488 347Q480 319 508 321Q537 324 515 349Q505 357 493 353L468 379Z',
+ 'M552 447L589 405L598 411L605 402L643 448Z',
+ 'M1017 273L1032 267L1043 269Q1049 255 1055 269L1063 267L1081 273L1074 281L1060 288L1063 299L1053 334H1045L1035 303L1039 288L1025 282Z',
+ 'M1352 353L1360 348L1361 342L1374 339L1379 350L1401 345L1399 337L1414 334L1419 343L1427 346L1427 355L1419 358L1418 368L1406 371L1403 358L1380 361L1382 372L1368 376L1363 368L1355 367Z',
+ 'M987 437L1002 401L1010 412L1019 391L1041 436L1027 435L1026 442L1010 436L1005 444H998L996 437Z',
+ 'M1102 435Q1113 430 1115 445Q1137 447 1120 461Q1125 482 1102 473Q1082 485 1086 463Q1070 444 1094 445Z',
+ 'M851 824L852 804L862 805L864 798L873 807L884 802L889 786L896 756L903 787L902 802L911 801L913 809L923 806L928 823Z',
+ 'M1226 803L1231 805L1231 811A23 23 0 1 1 1221 811L1221 805Z'
+]
+function renderPin(g,i,a,h){
+ g.save();g.translate(-a,-h);g.clip(new Path2D(pinCuts[i]));g.drawImage(base,0,0);g.restore()
+}
+function progress(t){return t.done.filter(Boolean).length/t.tasks.length}
+const pieces=[],angles=[-3.6,-4,1,-1.4,-1,1,-4,-1,2,0,-4,3,5,-2,0,-1,-1,0]
+const frames=[[92,96,291,214],[119,270,153,124],[291,285,149,115],[608,95,282,216],[622,299,188,85],[896,73,164,153],[868,222,146,133],[1146,99,305,223],[1475,105,131,140],[1443,250,148,131],[81,504,317,231],[398,503,137,144],[365,649,136,105],[576,556,290,197],[865,545,231,194],[600,734,231,112],[1129,690,141,103],[1259,701,132,104]]
+function layer(r,kind,i){
+ const [a,h,w,l]=r,el=document.createElement('div'),surface=document.createElement('canvas')
+ el.className='piece '+kind;el.tabIndex=0;el.setAttribute('role','button')
+ el.style.cssText='left:'+a+'px;top:'+h+'px;width:'+w+'px;height:'+l+'px;--tilt:'+(angles[i]||0)+'deg;--ink:'+([0,3,7,10,13].includes(i)?'#bc2915':'#edd3a7')
+ el.dataset.slot=pieces.length;el.append(surface);wall.append(el);surface.width=w;surface.height=l
+ el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();kind==='photo'?card(i):pin(i)}}
+ pieces.push({el,surface,r,angle:kind==='photo'?angles[i]:0})
+ if(kind==='pin')el.style.setProperty('--tilt','0deg')
+}
+frames.forEach((r,i)=>layer(r,'photo',i));pins.forEach((r,i)=>layer(r,'pin',i))
+function snapshot(raw=false){
+ const result=document.createElement('canvas');result.width=W;result.height=H;const g=result.getContext('2d')
+ g.drawImage(c,0,0)
+ itemsOnWall().forEach(({surface},i)=>{
+ const [a,h,w,l,angle]=placement(i);if(b.hide?.[i])return;g.save();g.translate(a+w/2,h+l/2);g.rotate(angle*Math.PI/180)
+ g.shadowColor='#30170859';g.shadowBlur=i<18?5:2;g.shadowOffsetY=i<18?4:2;g.shadowOffsetX=1
+ g.drawImage(surface,-w/2,-l/2,w,l)
+ if(i<18){g.fillStyle=[0,3,7,10,13].includes(i)?'#ac2010':'#eacaa0';g.beginPath();g.arc(0,-l/2+2,6,0,Math.PI*2);g.fill()}
+ g.restore()})
+ return raw?result:result.toDataURL()
+}
+function light(){
+ const now=new Date(),hr=now.getHours()+now.getMinutes()/60
+ wall.style.setProperty('--sun',hr<6||hr>=20?'linear-gradient(115deg,#ffb74310,transparent 40%,#20132632)':hr>=16?'linear-gradient(126deg,#ffd38024 2%,transparent 57%,#62331720)':'linear-gradient(125deg,#fffcec11,transparent 58%,#4322020d)')
+}
+setInterval(light,60000)
+const pinNames=['Racket','Mountains','Medicine','Barbell','Forest','Flower','Shanghai','Compass']
+const written={
+ 4:['Study every week'],5:['Explore','premed'],6:['Talk to a','physician'],8:['Cook more','at home'],9:['Stick to my','gym split'],11:['Hike the','fjords'],12:['See a new','concert'],14:['Make new friends','Go on a date'],16:['Spend less','Save for trips'],17:['Earn more','from my projects']
+}
+function goalPaper(g,w,h,i,t){
+ const lines=[t.title]
+ const wash=g.createLinearGradient(0,0,w,h);wash.addColorStop(0,'#fffbee');wash.addColorStop(1,[5,9,12,17].includes(i)?'#eddbb9':'#efe7d4')
+ g.fillStyle=wash;g.fillRect(0,0,w,h)
+ let size=Math.min(34,Math.round(w*.18),Math.floor((h-20)/(lines.length*1.12)))
+ const font=()=>g.font='500 '+size+'px Caveat, Georgia'
+ font()
+ while(size>14&&lines.some(l=>g.measureText(l).width>w-20)){size--;font()}
+ const advance=size*1.18
+ g.textBaseline='middle';g.textAlign='center'
+ lines.forEach((line,n)=>{
+  const y=h/2+4+(n-(lines.length-1)/2)*advance
+  g.fillStyle='#7790a845';g.fillRect(9,y+size*.53,w-18,1)
+  g.fillStyle='#342b23';g.fillText(line,w/2,y,w-16)
+ })
+ g.textAlign='left';g.textBaseline='alphabetic'
+}
+let arranging=false,chosen=-1,historyBack=[],historyForward=[],carry=null,extraPieces=[]
+const itemsOnWall=()=>pieces.concat(extraPieces)
+const defaults=pieces.map(p=>[...p.r,p.angle])
+function placement(i){
+ const q=b.layout?.[i]||defaults[i]||[790,420,82,82,0]
+ return [...q]
+}
+function limit(q){
+ let [u,v,w,h,a]=q
+ return [Math.max(43,Math.min(W-44-w,u)),Math.max(42,Math.min(877-h,v)),w,h,a]
+}
+function updatePlacement(i){
+ const p=itemsOnWall()[i],q=placement(i);if(!p)return
+ const [u,v,w,h,a]=q
+ p.el.style.left=u+'px';p.el.style.top=v+'px';p.el.style.width=w+'px';p.el.style.height=h+'px';p.el.style.setProperty('--tilt',a+'deg')
+ p.surface.style.width='100%';p.surface.style.height='100%'
+ p.el.classList.toggle('chosen',i===chosen&&arranging)
+ p.el.classList.toggle('off',!!b.hide?.[i])
+}
+function renderExtras(){
+ extraPieces.forEach(p=>p.el.remove());extraPieces=[]
+ for(const [j,index] of (b.decor||[]).entries()){
+  const i=j+26,originalPin=pieces[18+index]
+  const el=document.createElement('div'),surface=document.createElement('canvas')
+  surface.width=originalPin.surface.width;surface.height=originalPin.surface.height
+  const g=surface.getContext('2d');renderPin(g,index,...pins[index].slice(0,2))
+  el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();own()&&arranging?pinPalette(i):pin(index)}};el.className='piece extra';el.dataset.slot=i;el.append(surface);el.setAttribute('aria-label',pinNames[index]+' pin')
+  wall.append(el);extraPieces.push({el,surface})
+ }
+ itemsOnWall().forEach((p,i)=>updatePlacement(i))
+ $('arrange').hidden=!own()
+}
+function layoutState(){return JSON.stringify([b.layout||{},b.hide||{},b.decor||[]])}
+function remember(){historyBack.push(layoutState());if(historyBack.length>60)historyBack.shift();historyForward=[]}
+function restoreLayout(from,to){
+ if(!from.length)return
+ to.push(layoutState());[b.layout,b.hide,b.decor]=JSON.parse(from.pop());chosen=-1;save();paint();toolbar()
+}
+function toolbar(){
+ const tools=$('tools');tools.hidden=!arranging
+ wall.classList.toggle('arranging',arranging)
+ $('arrange').textContent=arranging?'Done':'Arrange'
+ if(!arranging)return
+ tools.innerHTML='<button id=undo>Undo</button><button id=redo>Redo</button><button id=addPin>+ Pin</button>'+(chosen>=0?'<button id=leftTurn aria-label="Rotate left">↶</button><button id=rightTurn aria-label="Rotate right">↷</button><button id=smaller>Smaller</button><button id=bigger>Larger</button><button id=openChosen>Edit</button><button id=hidePiece>Hide</button>':'')+'<button id=resetLayout>Reset layout</button>'
+ $('undo').disabled=!historyBack.length;$('redo').disabled=!historyForward.length
+ $('undo').onclick=()=>restoreLayout(historyBack,historyForward);$('redo').onclick=()=>restoreLayout(historyForward,historyBack)
+ $('addPin').onclick=()=>pinPalette()
+ $('resetLayout').onclick=()=>{remember();b.layout={};b.hide={};b.decor=[];chosen=-1;save();paint();toolbar()}
+ if(chosen<0)return
+ $('leftTurn').onclick=()=>adjust(-4,1);$('rightTurn').onclick=()=>adjust(4,1)
+ $('smaller').onclick=()=>adjust(0,.9);$('bigger').onclick=()=>adjust(0,1.11)
+ $('openChosen').onclick=()=>chosen<18?card(chosen):chosen<26?pin(chosen-18):pinPalette(chosen)
+ $('hidePiece').onclick=()=>{remember();(b.hide??={})[chosen]=true;updatePlacement(chosen);chosen=-1;toolbar();save()}
+}
+function toggleArrange(value){
+ arranging=own()&&value;chosen=-1;carry=null;liftPhoto(null);toolbar();itemsOnWall().forEach((p,i)=>updatePlacement(i))
+ if(arranging)say('Drag a photo or pin. Tap it to resize or rotate.')
+}
+$('arrange').onclick=()=>toggleArrange(!arranging)
+function adjust(a,k){
+ const [u,v,w,h,r]=placement(chosen)
+ if(w*k<36||w*k>580||h*k>550)return
+ remember();(b.layout??={})[chosen]=limit([u+(1-k)*w/2,v+(1-k)*h/2,w*k,h*k,r+a]);updatePlacement(chosen);toolbar();save()
+}
+function pinPalette(replace){
+ show('Pin collection','<p>Choose an enamel pin to place on the board.</p><div class=palette>'+pins.map((r,i)=>{
+ const t=document.createElement('canvas');t.width=r[2];t.height=r[3];renderPin(t.getContext('2d'),i,r[0],r[1]);return '<button data-pin="'+i+'"><img alt="'+pinNames[i]+'" src="'+t.toDataURL()+'"></button>'
+ }).join('')+'</div>')
+ content.querySelectorAll('[data-pin]').forEach(button=>button.onclick=()=>{
+  const i=Number(button.dataset.pin);remember();b.decor??=[]
+  if(replace!==undefined){b.decor[replace-26]=i;chosen=replace}
+  else{
+   if(b.decor.length>=40)return alert('Your board already has 40 extra pins.')
+   chosen=26+b.decor.length;b.decor.push(i)
+   const w=pins[i][2],h=pins[i][3]
+   ;(b.layout??={})[chosen]=limit([(stage.clientWidth/2-x)/z-w/2,(stage.clientHeight/2-y)/z-h/2,w,h,0])
+  }
+  d.close();paint();save();toolbar()
+ })
+}
+function startMove(e,slot){
+ if(!arranging||slot===undefined)return false
+ chosen=Number(slot);carry={x:e.clientX,y:e.clientY,q:placement(chosen),id:e.pointerId};drag=null
+ wall.classList.add('moving');itemsOnWall().forEach((p,i)=>updatePlacement(i));return true
+}
+function movePiece(e){
+ if(!carry||carry.id!==e.pointerId)return false
+ let dx=e.clientX-carry.x,dy=e.clientY-carry.y
+ if(!carry.changed&&Math.hypot(dx,dy)<4)return true
+ if(!carry.changed){remember();carry.changed=true}
+ let [u,v,w,h,a]=carry.q
+ ;(b.layout??={})[chosen]=limit([u+dx/z,v+dy/z,w,h,a]);updatePlacement(chosen);return true
+}
+function stopMove(){if(carry?.changed)save();carry=null;wall.classList.remove('moving');toolbar()}
+
+function paint(){
+ drawBacking()
+ photos.forEach((r,i)=>{
+ const {el,surface}=pieces[i],g=surface.getContext('2d'),w=surface.width,l=surface.height,t=b.items[i]
+
+ el.setAttribute('aria-label',t?.title||'Add a goal in '+topics[group(i)])
+ g.fillStyle='#fff6e6';g.fillRect(0,0,w,l)
+ if(!t){g.fillStyle='#8e7759';g.font='26px Georgia';g.fillText('+',w/2-8,l/2);return}
+ if(!t.pic&&!actual(t)&&t.paper){goalPaper(g,w,l,i,t);if(completed(t))ink(g,w,l,t);return}
+ g.save();g.filter=filmFilter(t)
+ const view=actual(t)||t.pic;let im=view?image(view):base
+ if(im.naturalWidth){let [u,v,iw,ih]=view?[0,0,im.width,im.height]:r
+ let k=Math.max((w-12)/iw,(l-14)/ih),sw=(w-12)/k,sh=(l-14)/k
+ g.drawImage(im,u+(iw-sw)/2,v+(ih-sh)*(t.pic===memories[i]&&t.pic?({0:.83,3:.31,4:.40,7:.40,9:.52,10:.60,12:.92,13:.5,14:.48,15:.52}[i]??.5):.5),sw,sh,6,6,w-12,l-14)}
+ g.restore()
+ if(completed(t))ink(g,w,l,t)
+ })
+ pins.forEach((r,i)=>{
+ const [a,h,w,l]=r,{el,surface}=pieces[18+i],g=surface.getContext('2d')
+
+ el.setAttribute('aria-label',pinNames[i]+' pin');g.clearRect(0,0,w,l)
+ if(b.pins[i]){let im=image(b.pins[i]);if(im.width){let k=Math.min(w/im.width,l/im.height);g.drawImage(im,(w-im.width*k)/2,(l-im.height*k)/2,im.width*k,im.height*k)}}
+ else if(!b.empty)renderPin(g,i,a,h)
+ else{g.fillStyle='white';g.font='22px Georgia';g.fillText('◇',w/2-7,l/2)}
+ })
+ if(b!==original){for(let r of [[1166,310,169,78],[1142,507,268,189],[680,889,298,27]]){let [a,h,w,l]=r;ctx.fillStyle='#ecdabe';ctx.fillRect(...r);ctx.fillStyle='#49331c';ctx.font='italic 20px Georgia';ctx.textAlign='center';ctx.fillText(h==889?b.name+' · 2027':h==310?'Strength':'Independence',a+w/2,h+l/2+6,w-10);ctx.textAlign='left'}}
+ $('quick').innerHTML='<div class=caption><small>'+esc(b.name.toUpperCase())+' · 2027</small>Do What Excites</div><nav aria-label="Zoom to theme">'+topics.map((topic,i)=>'<button onclick="focusArea('+i+')">'+topic+'</button>').join('')+'</nav>'
+ renderExtras();light();info.textContent='2027   /   '+b.name+(own()?' · Local copy':' · View only')
+}
+function move(){wall.classList.toggle('overview',z<=fit()*.98);liftPhoto(null);let a=stage.clientWidth,h=stage.clientHeight;x=W*z<a?(a-W*z)/2:Math.min(0,Math.max(a-W*z,x));y=H*z<h?(h-H*z)/2:Math.min(0,Math.max(h-H*z,y));wall.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'}
+function fit(){return Math.min(stage.clientWidth/W,stage.clientHeight/H)}
+function overview(){z=fit()*.975;move();themes.value=''}
+function zoom(k,a=stage.clientWidth/2,h=stage.clientHeight/2){let old=z;z=Math.min(5,Math.max(fit()*.975,z*k));x=a-(a-x)*z/old;y=h-(h-y)*z/old;move()}
+function focusArea(i){let [a,h,w,l]=areas[i];z=Math.min(stage.clientWidth/(w+20),stage.clientHeight/(l+20));x=stage.clientWidth/2-(a+w/2)*z;y=stage.clientHeight/2-(h+l/2)*z;move();themes.value=i;say('Tap a photo or goal to turn it over')}
+themes.innerHTML='<option value="">Themes</option>'+topics.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')
+themes.onchange=()=>themes.value===''?overview():focusArea(+themes.value)
+home.onclick=overview;plus.onclick=()=>zoom(1.45);minus.onclick=()=>zoom(.69);onresize=overview
+stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,e.clientX,e.clientY-stage.offsetTop)}
+let raised=null
+function liftPhoto(el){
+ if(raised===el)return
+ raised?.classList.remove('over');raised=el;raised?.classList.add('over')
+}
+stage.addEventListener('pointerleave',()=>liftPhoto(null))
+window.addEventListener('blur',()=>liftPhoto(null))
+stage.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch'||e.buttons||d.open||opening.length)return
+ liftPhoto(e.target.closest('.piece'))
+})
+stage.addEventListener('pointerover',e=>{
+ if(e.pointerType!=='touch'&&!e.buttons&&!d.open&&!opening.length)liftPhoto(e.target.closest('.piece'))
+})
+stage.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')liftPhoto(e.target.closest('.piece'))})
+stage.addEventListener('pointerup',e=>{if(e.pointerType==='touch')liftPhoto(null)})
+stage.addEventListener('pointercancel',()=>liftPhoto(null))
+let touches=new Map(),distance=0
+function gap(){let [a,b]=touches.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+stage.onpointerdown=e=>{
+ if(e.target===skip||e.target.closest('#tools,#quick'))return
+ if(opening.length){endIntro();return}
+ touches.set(e.pointerId,e)
+ stage.setPointerCapture(e.pointerId)
+ if(touches.size===2){if(carry)stopMove();drag=null;distance=gap();wall.classList.add('moving');return}
+ if(startMove(e,e.target.closest('.piece')?.dataset.slot))return
+ drag=[e.clientX,e.clientY,x,y,e.target.closest('.piece')?.dataset.slot]
+}
+stage.onpointermove=e=>{
+ if(!touches.has(e.pointerId))return
+ touches.set(e.pointerId,e)
+ if(movePiece(e))return
+ if(touches.size===2){let [p,q]=touches.values(),n=gap();zoom(n/distance,(p.x+q.x)/2,(p.y+q.y)/2-stage.offsetTop);distance=n;return}
+ if(!drag||Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6)return
+ wall.classList.add('moving')
+ x=drag[2]+e.clientX-drag[0];y=drag[3]+e.clientY-drag[1];move()
+}
+stage.onpointercancel=e=>{if(carry)stopMove();drag=null;touches.delete(e.pointerId);wall.classList.remove('moving')}
+stage.onpointerup=e=>{
+ if(!touches.delete(e.pointerId))return
+ if(carry){stopMove();return}
+ wall.classList.remove('moving');if(!drag)return
+ let slot=drag[4],click=Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<8;drag=null;if(!click)return
+ let rect=wall.getBoundingClientRect(),a=(e.clientX-rect.left)*W/rect.width,h=(e.clientY-rect.top)*H/rect.height,hit=([u,v,w,l])=>a>=u&&a<=u+w&&h>=v&&h<=v+l
+ if(+slot>=26)return pin(b.decor[slot-26])
+ if(slot===undefined&&hit([1402,690,210,180]))return tape()
+ if(slot===undefined&&hit([725,370,210,170]))return boards()
+ if(slot!==undefined&&(z>.36||+slot>=18))return +slot<18?card(+slot):pin(slot-18)
+ let g=areas.findIndex(hit)
+ if(g<0&&slot!==undefined&&+slot<18)g=group(+slot)
+ if(g>=0)focusArea(g);else overview()
+}
+function show(title,html){if(opening.length)endIntro();liftPhoto(null);resetLift();content.innerHTML='<h2>'+esc(title)+'</h2><br>'+html;if(!d.open)d.showModal();content.scrollTop=0;if(sound){paper()}}
+$('close').onclick=()=>d.close()
+function upload(fn,refresh=true){let f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{try{let im=await createImageBitmap(f.files[0]),s=Math.min(1,1200/Math.max(im.width,im.height)),t=document.createElement('canvas');t.width=im.width*s;t.height=im.height*s;t.getContext('2d').drawImage(im,0,0,t.width,t.height);fn(t.toDataURL('image/webp',.91));if(refresh){save();paint()}}catch{alert('Try a JPEG or PNG image.')}};f.click()}
+function pin(i){show(pinNames[i]+' pin',own()?'<button id=replacePin>Replace pin</button><button id=restore>Reset pin</button><p>Transparent PNGs work best.</p>':'<img alt="Decorative enamel pin" style="height:112px;width:auto" src="'+pieces[18+i].surface.toDataURL()+'">');if(own()){$('replacePin').onclick=()=>upload(u=>{b.pins[i]=u;d.close()});$('restore').onclick=()=>{b.pins[i]=null;save();paint();d.close()}}}
+function resetLift(){
+ d.classList.remove('lift')
+ d.getAnimations().filter(a=>a.id==='photo').forEach(a=>a.cancel())
+}
+d.addEventListener('close',()=>{if(!d.open)resetLift()})
+function reveal(i){
+ const rect=pieces[i].el.getBoundingClientRect(),[a,h,w,l]=[0,0,rect.width,rect.height],scale=1
+ const dx=rect.left+w/2-innerWidth/2,dy=rect.top+l/2-innerHeight/2
+ if(Math.abs(dx)>innerWidth/2||Math.abs(dy)>innerHeight/2)return
+ d.style.setProperty('--photo','url("'+pieces[i].surface.toDataURL()+'")')
+ d.classList.add('lift')
+ const dw=d.offsetWidth,dh=d.offsetHeight
+ const f=(offset,x,y,r,s,t)=>({offset,transform:'perspective(1500px) translate3d('+x+'px,'+y+'px,0) rotateY('+r+'deg) scale3d('+s+','+t+',1)'})
+ const motion=d.animate([
+ f(0,dx,dy,180,w*scale/dw,l*scale/dh),
+ f(.35,dx*.23,dy*.23,143,.88,.88*l*dw/(w*dh)),
+ f(.6,dx*.025,dy*.025,82,.96,.89),
+ f(1,0,0,0,1,1)
+ ],{duration:900,id:'photo',easing:'cubic-bezier(.32,.04,.24,1)'})
+ motion.onfinish=()=>d.classList.remove('lift')
+}
+const completed=t=>t&&progress(t)===1
+const actual=t=>completed(t)&&t.memory
+const visibleImage=(t,i)=>actual(t)||t.pic||src(i)
+const filmFilter=t=>t.color||completed(t)?'none':'saturate('+progress(t)+') sepia('+(.16*(1-progress(t)))+') contrast('+(.86+.14*progress(t))+')'
+const stampDate=t=>t.date||''
+function updateDate(t){
+ if(!completed(t)){t.date='';return}
+ if(!t.date)t.date=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}).toUpperCase()
+}
+function ink(g,w,h,t){
+ g.save();g.translate(11,h-25);g.rotate(-.048);g.fillStyle='#fff6e4ea';g.fillRect(0,0,102,19);g.lineWidth=1;g.strokeStyle=g.fillStyle='#983c23';g.strokeRect(1,1,100,17);g.font='bold 12px monospace';g.fillText('✓ '+stampDate(t),5,14,93);g.restore()
+}
+function compareHTML(t,i){
+ return '<div class="pair"><figure><img alt="Original vision" src="'+(t.pic||src(i))+'"><figcaption>Vision</figcaption></figure><figure><img alt="Real memory" src="'+t.memory+'"><figcaption>Memory</figcaption></figure></div>'
+}
+function flashFilm(im){
+ if(!im||matchMedia('(prefers-reduced-motion:reduce)').matches)return
+ im.getAnimations().forEach(a=>a.cancel())
+ im.animate([{opacity:.4,filter:'sepia(.8) saturate(.15) brightness(1.4) contrast(.65)'},{opacity:.9,filter:'sepia(.25) saturate(.6) brightness(1.1)'},{opacity:1,filter:'none'}],{duration:1300,easing:'ease-out'})
+}
+function attach(i,url){
+ if(!own())return
+ const t=b.items[i]
+ if(completed(t))t.memory=url
+ else t.pic=url
+ save();paint();card(i)
+ if(completed(t))flashFilm($('exposure'))
+}
+function card(i){
+ const openingCard=!d.open,t=b.items[i]
+ resetLift();if(!t)return own()?edit(i):undefined
+ const list=t.tasks.map((task,j)=>'<p><input type=checkbox id="step'+j+'" aria-label="'+esc(task)+'" '+(t.done[j]?'checked ':'')+(own()?'':'disabled')+' onchange="tick('+i+','+j+',this.checked)"><label for="step'+j+'">'+esc(task)+'</label></p>').join('')
+ show(t.title,'<small>'+topics[group(i)].toUpperCase()+' · '+(i+1)+' / 18</small><div class="exposed"><img id=exposure alt="'+esc(t.title)+'" src="'+visibleImage(t,i)+'" style="filter:'+filmFilter(t)+'"><span id=stamp></span></div><div id=statusline aria-live=polite></div>'+list+'<div id=afterFilm></div><p class=reflection>'+esc(t.note)+'</p><div id=actions></div><button id=nextCard>Next photo</button>')
+ $('nextCard').onclick=()=>card((i+1)%18)
+ details(i)
+ if(openingCard&&!matchMedia('(prefers-reduced-motion: reduce)').matches)reveal(i)
+}
+function details(i){
+ const t=b.items[i],done=completed(t)
+ $('stamp').textContent=done?'✓ '+stampDate(t):''
+ $('statusline').textContent=own()?t.done.filter(Boolean).length+' of '+t.tasks.length+' milestones'+(done?' · Developed':''):(actual(t)?'Developed · '+stampDate(t):t.pic?'From my camera roll · 2027 goal':'Vision · 2027')
+ $('afterFilm').innerHTML=(actual(t)?compareHTML(t,i):'')+(done&&own()?'<div class="writing"><label for=reflection>What do you want to remember?</label><textarea id=reflection rows=2 maxlength=1200 placeholder="Write a few words…">'+esc(t.reflection)+'</textarea><small>Saved with this board</small></div>':done&&t.reflection?'<p class=reflection>'+esc(t.reflection)+'</p>':'')
+ if($('reflection'))$('reflection').oninput=e=>{t.reflection=e.target.value;save()}
+ $('actions').innerHTML=own()?'<button class=dark id=replacePhoto>'+(done?(t.memory?'Change memory':'Add memory'):'Replace photo')+'</button><button id=fromRoll>From tray</button><button id=editDetails>Edit details</button>'+(actual(t)?'<button id=removeMemory>Remove memory</button>':''):''
+ if(!own())return
+ $('replacePhoto').onclick=()=>upload(url=>{if(b.items[i]===t)attach(i,url)},false)
+ $('fromRoll').onclick=()=>tray(i)
+ $('editDetails').onclick=()=>edit(i)
+ if($('removeMemory'))$('removeMemory').onclick=()=>{if(confirm('Remove this memory and show the original vision?')){delete t.memory;save();paint();card(i)}}
+}
+function tick(i,j,v){
+ if(!own())return
+ const t=b.items[i],old=completed(t);t.done[j]=v;updateDate(t)
+ save();paint()
+ const im=$('exposure');im.getAnimations().forEach(a=>a.cancel())
+ if(im.src!==visibleImage(t,i))im.src=visibleImage(t,i)
+ im.style.filter=filmFilter(t);details(i)
+ if(!old&&completed(t)){flashFilm(im);if(sound)paper()}
+}
+
+function edit(i){let t=b.items[i]||{tasks:[]};show('The Darkroom','<label>Goal<input id=goal maxlength=65 value="'+esc(t.title)+'"></label><label>Milestones · one per line<textarea rows=4 id=tasks>'+esc(t.tasks.join('\n'))+'</textarea></label><label>Reflection<textarea id=note>'+esc(t.note)+'</textarea></label><p><input type=checkbox id=color '+(t.color?'checked':'')+'>Existing memory · full color</p><button class=dark id=commit>Save card</button>')
+$('commit').onclick=()=>{let a=$('tasks').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!a.length||!goal.value.trim())return alert('Enter a goal and at least one milestone.');let r=b.items[i]={...t,title:goal.value.trim(),tasks:a,done:a.map((s,i)=>!!t.done?.[s===t.tasks[i]?i:t.tasks.indexOf(s)]),note:note.value,color:color.checked};updateDate(r);save();paint();card(i)}}
+function start(){show('The Darkroom','<label>Board name<input maxlength=32 id=who placeholder="Your name"></label><p>Start a board in this browser. Each milestone brings a little color back into your photos.</p><button onclick="make(3)">Edit a copy of Eric’s goals</button><button onclick="make(0)">Use the six themed clusters</button><button onclick="make(1)">Empty photo slots</button><button onclick="make(2)">Guide me</button>')}
+function make(mode){toggleArrange(false);historyBack=[];historyForward=[];let n=who.value.trim()||'My year';b={id:Date.now(),name:n,items:Array(18).fill(null),pins:[],empty:mode===1};if(mode===0)b.items=original.items.map((t,i)=>({title:topics[group(i)]+' goal',tasks:['Choose a goal','Take the first step','Document it'],done:[],paper:false}));if(mode===3)b.items=original.items.map((t,i)=>t?{title:t.title,tasks:[...t.tasks],done:[],color:false,paper:false}:null);all.push(b);save();paint();overview();d.close();if(mode===2)guide(0);else say('Open a photo to start your checklist')}
+const prompts=[
+ ['What will you build?','A product, a project or a skill','Sketch the smallest version','Try it with someone','Share a finished version','your workspace on launch day'],
+ ['What do you want to learn?','Something worth studying','Pick a resource','Finish the first lesson','Teach someone what you learned','a notebook full of your own work'],
+ ['How do you want to feel?','A routine or a fitness milestone','Record a starting point','Schedule regular practice','Compare your progress','your last session of the year'],
+ ['Where do you want to go?','A concert, a trip or a new place','Choose a date','Work out the cost','Take a photo there','a ticket and a view you want to remember'],
+ ['Who do you want to see more often?','A person or community','Send an invitation','Make a plan','Put the next date on the calendar','a candid photo together'],
+ ['What would give you more freedom?','A savings or income goal','Write down your starting point','Set a monthly target','Review what changed','a handwritten goal with a date']
+]
+
+function guide(g){
+ if(g===6){d.close();say('Open a card to add a vision photo.');return}
+ const i=[0,3,7,10,13,16][g],p=prompts[g]
+ show('The Darkroom','<small>'+topics[g].toUpperCase()+' · '+(g+1)+' OF 6</small><p>'+p[0]+'</p><label class=inline>Your goal<input maxlength=80 id=answer placeholder="'+p[1]+'"></label><label class=inline>First step this week<input maxlength=110 id=first placeholder="'+p[2]+'"></label><button id=suggest>Suggest milestones</button><button id=ai>On-device AI</button><div id=proposals></div><button class=dark id=next>Save & continue</button><button onclick="guide('+(g+1)+')">Skip</button>')
+ function preview(lines,scene){
+  $('proposals').innerHTML='<label class=inline>Milestones · edit one per line<textarea rows=4 id=marks>'+esc(lines.join('\n'))+'</textarea></label><label class=inline>Photo idea<input id=scene value="'+esc(scene)+'"></label>'
+ }
+ $('suggest').onclick=()=>preview([first.value.trim()||p[2],p[3],p[4]],p[5])
+ $('ai').onclick=async()=>{
+  const slot=$('proposals'),goal=answer.value.trim()
+  if(!goal){answer.focus();return}
+  const prompt='Help me plan my 2027 goal: '+goal+'. My first step: '+first.value+'. Give exactly three short concrete milestones and one specific photo idea. Return four plain lines without headings.'
+  slot.textContent='Checking this browser for a local model…'
+  try{
+   const api=window.LanguageModel
+   if(!api||await api.availability()!=='available')throw Error()
+   let model=await api.create()
+   let lines
+   try{lines=(await model.prompt(prompt)).split('\n').map(s=>s.trim()).filter(Boolean)}finally{model.destroy()}
+   if(lines.length<4)throw Error()
+   if(slot===$('proposals'))preview(lines.slice(0,3),lines[3])
+  }catch{
+   if(slot!==$('proposals'))return
+   preview([first.value.trim()||p[2],p[3],p[4]],p[5])
+   slot.insertAdjacentHTML('afterbegin','<p class=desc>This browser has no ready local model. These are editable starter ideas. For AI suggestions, copy this prompt into ChatGPT and paste its four lines below.</p><textarea id=aiText rows=4>'+esc(prompt)+'</textarea><button id=copyPrompt>Copy prompt</button><button id=applyAnswer>Use four lines</button>')
+   $('copyPrompt').onclick=()=>copyText(prompt,$('aiText'))
+   $('applyAnswer').onclick=()=>{const a=$('aiText').value.split('\n').filter(s=>s.trim());if(a.length<4)return alert('Paste three milestones and a photo idea on separate lines.');preview(a.slice(0,3),a[3])}
+  }
+ }
+ $('next').onclick=()=>{
+  const title=answer.value.trim()
+  if(!title){answer.focus();return}
+  let tasks=$('marks')?$('marks').value.split('\n').map(x=>x.trim()).filter(Boolean):[first.value.trim()||p[2],p[3],p[4]]
+  if(!tasks.length)return alert('Keep at least one milestone.')
+  b.items[i]={title,tasks,done:[],paper:true,note:'Photo idea · '+($('scene')?.value||p[5])}
+  save();paint();guide(g+1)
+ }
+}
+async function copyText(value,field){
+ try{await navigator.clipboard.writeText(value);field.select()}catch{field.select();document.execCommand('copy')}
+}
+
+function use(i){toggleArrange(false);historyBack=[];historyForward=[];b=i<0?original:all[i];paint();overview();d.close()}
+function boards(){show('Still Developing','<p>Do What Excites · 2027</p><button onclick="playOrigin()">Opening portrait</button><button onclick="cloudMenu()">Cloud &amp; sharing</button><button onclick="loadBackup()">Import backup</button><button onclick="use(-1)">Eric Ji · View only</button>'+all.map((a,i)=>'<button onclick="use('+i+')">'+esc(a.name)+'</button>').join('')+'<p>Choose a theme to zoom in. Drag to explore. Select a photo to flip it or a pin to replace it on your copy.</p><button onclick="sound=!sound;boards()">Sound · '+(sound?'on':'off')+'</button><hr>'+topics.map((s,g)=>'<details><summary>'+s+'</summary>'+photos.map((r,i)=>group(i)==g?'<button onclick="card('+i+')">'+esc(b.items[i]?.title||'Add photo goal')+'</button>':'').join('')+'</details>').join(''))}
+menu.onclick=boards;create.onclick=start
+function tape(){show('2027 Mixtape','<p>Paste a Spotify playlist link. Update the tracklist in Spotify throughout the year.</p><input id=link placeholder="https://open.spotify.com/playlist/…" value="'+esc(b.url)+'"><button id=play>Open playlist</button><div id=player></div>');$('play').onclick=()=>{let m=link.value.match(/^https:\/\/open.spotify.com\/playlist\/([a-zA-Z0-9]+)/);if(!m)return alert('Paste a Spotify playlist link.');if(own()){b.url=link.value;save()}player.innerHTML='<iframe width="100%" height="160" frameborder="0" allow="encrypted-media; autoplay" src="https://open.spotify.com/embed/playlist/'+m[1]+'"></iframe><a target="_blank" href="https://open.spotify.com/playlist/'+m[1]+'">Listen in Spotify</a>'};if(b.url)$('play').click()}
+music.onclick=tape
+function saveBlob(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+async function ready(){
+ const photosUsed=b.items.filter(Boolean).map(t=>actual(t)||t.pic).concat(b.pins).filter(Boolean)
+ await Promise.all(photosUsed.map(url=>image(url).decode().catch(()=>{})));paint()
+}
+function exportMenu(){
+ show('Keep a copy','<small>STILL DEVELOPING · 2027</small><p>Choose a format for '+esc(b.name)+'.</p><button class=action onclick="download()">Board PNG · original size</button><button class=action onclick="wallpaper(false)">Desktop wallpaper · 3840 × 2160</button><button class=action onclick="wallpaper(true)">Phone wallpaper · 1440 × 3120</button><button class=action onclick="book()">Photo album · Print / PDF</button>'+(own()?'<button class=action onclick="backup()">Save editable backup</button><button class=action onclick="cloudMenu()">Cloud &amp; sharing</button>':'')+'<small id=exportStatus></small>')
+}
+out.onclick=exportMenu
+async function download(){await ready();snapshot(true).toBlob(blob=>saveBlob(blob,'Still-Developing-2027.png'))}
+async function wallpaper(phone){
+ await ready();const t=document.createElement('canvas'),g=t.getContext('2d'),board=snapshot(true)
+ t.width=phone?1440:3840;t.height=phone?3120:2160
+ if(!phone)g.drawImage(board,0,0,t.width,t.height)
+ else{
+  g.fillStyle='#efe6d7';g.fillRect(0,0,t.width,t.height);g.fillStyle='#352e23';g.textAlign='center'
+  g.font='italic 116px Georgia';g.fillText('Still Developing',720,520)
+  g.font='34px monospace';g.fillText('2 0 2 7',720,613)
+  g.save();g.shadowColor='#30180255';g.shadowBlur=30;g.shadowOffsetY=12;g.drawImage(board,36,725,1368,770);g.restore()
+  const photosUsed=b.items.map((t,i)=>t&&!b.hide?.[i]?i:-1).filter(i=>i>=0).sort((a,c)=>Number(!!(b.items[c].pic||actual(b.items[c])))-Number(!!(b.items[a].pic||actual(b.items[a])))).slice(0,6)
+  photosUsed.forEach((i,j)=>{const im=pieces[i].surface,k=Math.min(410/im.width,370/im.height)
+   g.save();g.translate(265+j%3*455,1810+Math.floor(j/3)*430);g.rotate((j%2?1:-1)*.035);g.shadowColor='#30180255';g.shadowBlur=16;g.shadowOffsetY=7;g.drawImage(im,-im.width*k/2,-im.height*k/2,im.width*k,im.height*k);g.restore()})
+  g.font='500 110px Caveat';g.fillText('Do What Excites',720,2660)
+ }
+ t.toBlob(blob=>saveBlob(blob,phone?'Still-Developing-Phone.png':'Still-Developing-Desktop.png'))
+}
+async function book(){
+ await ready()
+ const rows=b.items.map((t,i)=>t&&!b.hide?.[i]?{t,i}:null).filter(Boolean)
+ album.innerHTML='<section><small>2027 · PHOTO ALBUM</small><h1>Still Developing</h1><p>'+esc(b.name)+'</p><img src="'+snapshot()+'"><p class=journal>Do What Excites</p><p>'+rows.filter(v=>completed(v.t)).length+' of '+rows.length+' goals developed</p></section>'+rows.map(({t,i},n)=>'<section><small>'+esc(topics[group(i)])+' &nbsp; / &nbsp; '+esc(t.date||'2027')+'</small><h2>'+esc(t.title)+'</h2>'+(actual(t)?compareHTML(t,i):'<img style="filter:'+filmFilter(t)+'" src="'+(t.pic||src(i))+'">')+t.tasks.map((s,j)=>'<p>'+(t.done[j]?'✓ ':'○ ')+esc(s)+'</p>').join('')+'<p>'+esc(t.note)+'</p><p class=journal>'+esc(completed(t)?t.reflection:'')+'</p>'+(n===rows.length-1?'<div class=end>The year is over. You’re still developing.</div>':'')+'</section>').join('')
+ await Promise.all([...album.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));d.close();setTimeout(()=>print(),120)
+}
+
+let linked=null
+const hosted=location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)
+function backup(){if(own())saveBlob(new Blob([JSON.stringify(b)],{type:'application/json'}),'Still-Developing-backup.json')}
+function cleanBoard(raw){
+ const pick=(s,n=2000)=>String(s??'').slice(0,n)
+ const data=s=>typeof s==='string'&&/^data:image\/(jpeg|webp|png);base64,[a-zA-Z0-9+/=]+$/.test(s)?s:undefined
+ if(!Array.isArray(raw?.items)||raw.items.length!==18)throw Error('Choose a Still Developing board backup.')
+ const result={name:pick(raw.name,32)||'My year',id:Date.now(),empty:!!raw.empty,items:raw.items.map(t=>{
+  if(!t)return null
+  if(!Array.isArray(t.tasks)||!t.tasks.length)throw Error('Missing milestones.')
+  const tasks=t.tasks.slice(0,80).map(s=>pick(s,340))
+  return {title:pick(t.title,180),tasks,done:tasks.map((_,j)=>!!t.done?.[j]),note:pick(t.note),reflection:pick(t.reflection),color:!!t.color,paper:!!t.paper,pic:data(t.pic),memory:data(t.memory),date:pick(t.date,40)}
+ }),pins:pins.map((_,i)=>data(raw.pins?.[i])),url:pick(raw.url,400),decor:[],layout:{},hide:{}}
+ if(Array.isArray(raw.decor))result.decor=raw.decor.filter(v=>Number.isInteger(v)&&v>=0&&v<8).slice(0,40)
+ for(let i=0;i<26+result.decor.length;i++){
+  const q=raw.layout?.[i]
+  if(Array.isArray(q)&&q.length===5&&q.every(Number.isFinite)&&q[2]>0&&q[2]<=600&&q[3]>0&&q[3]<=600)result.layout[i]=limit(q)
+  if(raw.hide?.[i])result.hide[i]=true
+ }
+ return result
+}
+function loadBackup(){
+ const input=document.createElement('input');input.type='file';input.accept='.json'
+ input.onchange=async()=>{try{const copy=cleanBoard(JSON.parse(await input.files[0].text()));all.push(copy);use(all.length-1);save();say('Backup opened as a new copy.')}catch(e){alert('Unable to open this board. '+e.message)}};input.click()
+}
+async function api(path,method='GET',value){
+ const r=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json','X-Board':'2027'},body:value?JSON.stringify(value):undefined})
+ if(!r.ok)throw Error(r.status===401?'Sign in to use cloud storage.':r.status===404?'No saved copy found.':r.status===413?'This board is over 20 MB. Save an editable backup.':'Cloud storage is unavailable. Your local copy is still here.')
+ return r.json()
+}
+async function cloudMenu(){
+ show('Cloud & sharing','<p>Back up this board to your signed-in account. Opening a backup makes a new local copy.</p><div id=cloudUI>Checking availability…</div><button onclick="loadBackup()">Import backup</button>'+(own()?'<button onclick="backup()">Save backup</button>':''))
+ const area=$('cloudUI')
+ if(!hosted){area.textContent='Cloud features are available on the hosted site. Use a backup to move your work between devices.';return}
+ try{
+ const state=await api('account')
+ if(!state.signed){area.innerHTML='<a target="_top" href="/signin-with-chatgpt?return_to=%2F">Sign in with ChatGPT</a>';return}
+ area.innerHTML=(own()?'<button class=dark id=cloudSave>Back up this board</button><button id=cloudShare>Create view-only link</button><p class=desc>Links include the board’s photos and reflections. Only people with site access can open them. Your tray stays on this device.</p>':'')+'<div id=cloudMsg></div><hr><small>SAVED COPIES & LINKS</small>'
+ function run(button,f){button.onclick=async()=>{button.disabled=true;try{await f()}catch(e){if($('cloudMsg'))$('cloudMsg').textContent=e.message}finally{button.disabled=false}}}
+ if(own()){
+  run($('cloudSave'),async()=>{await api('save','POST',b);await cloudMenu()})
+  run($('cloudShare'),async()=>{let r=await api('share','POST',b);await cloudMenu();linkField(r.key)})
+ }
+ if(!state.rows.length)area.insertAdjacentHTML('beforeend','<p>No backups yet.</p>')
+ state.rows.forEach(row=>{
+  const div=document.createElement('div');div.innerHTML='<p>'+esc(row.name)+' · '+esc(new Date(row.time).toLocaleDateString())+'</p><button>'+(row.shared?'View link':'Open copy')+'</button><button>'+(row.shared?'Revoke':'Delete')+'</button>';area.append(div)
+  run(div.children[1],async()=>{if(row.shared)return linkField(row.key);const obj=cleanBoard(await api('copy/'+row.key));all.push(obj);use(all.length-1);save()})
+  run(div.children[2],async()=>{if(confirm(row.shared?'Revoke this link?':'Delete this cloud snapshot?')){await api('copy/'+row.key,'DELETE');await cloudMenu()}})
+ })
+ }catch(e){area.textContent=e.message}
+}
+function linkField(key){
+ const text=location.origin+'/?view='+key
+ $('cloudMsg').innerHTML='<input id=sharedLink readonly><button id=copyURL>Copy link</button>'
+ $('sharedLink').value=text;$('copyURL').onclick=()=>copyText(text,$('sharedLink'));content.scrollTop=0
+}
+async function openLink(){
+ const key=new URLSearchParams(location.search).get('view')
+ if(!hosted||!key)return false
+ try{linked=cleanBoard(await api('view/'+encodeURIComponent(key)));b=linked;paint();overview();say('Shared board · View only')}
+ catch{show('Board unavailable','<p>The link may have expired or been revoked.</p><button onclick="use(-1)">Open the original board</button>')}
+ return true
+}
+
+let audioCtx,opening=[]
+function paper(){
+ if(!sound||!window.AudioContext)return
+ const ac=audioCtx??=new AudioContext(),buf=ac.createBuffer(1,Math.round(ac.sampleRate*.13),ac.sampleRate),data=buf.getChannelData(0)
+ for(let i=0;i<data.length;i++)data[i]=(Math.random()-.5)*Math.sin(Math.PI*i/data.length)*.065
+ const node=ac.createBufferSource(),filter=ac.createBiquadFilter();filter.type='bandpass';filter.frequency.value=1700;node.buffer=buf;node.connect(filter).connect(ac.destination);node.start()
+}
+function endIntro(){
+ const cover=$('origin')
+ if(!cover)return;wall.inert=false
+ clearTimeout(cover.delay);opening.forEach(a=>a.cancel());opening=[];cover.remove();skip.hidden=true
+}
+function playOrigin(){
+ endIntro()
+ if(d.open)d.close()
+ overview()
+ const cover=document.createElement('div')
+ cover.id='origin'
+ cover.innerHTML='<div class="print"><button id="physical" aria-label="Add portrait"></button><div id="portraitTools"></div></div><div class="originText"><small>ERIC JI &nbsp; / &nbsp; 2027</small><h2>Still Developing</h2><p>I collect pins from places I’ve been.<br>This year, I’m making room for places I want to go.</p><button class="dark" id="enterYear">Explore 2027</button></div>'
+ stage.insertBefore(cover,skip);wall.inert=true
+ const frame=$('physical'),tools=$('portraitTools'),storageKey='sd:portrait-v1'
+ let portrait=''
+ try{portrait=localStorage.getItem(storageKey)||''}catch{}
+ function drawPortrait(){
+  frame.replaceChildren();tools.replaceChildren()
+  frame.setAttribute('aria-label',portrait?'Change portrait':'Add portrait')
+  if(portrait){
+   const im=new Image();im.src=portrait;im.alt='Opening portrait';frame.append(im)
+   const change=document.createElement('button'),remove=document.createElement('button')
+   change.textContent='Change';change.onclick=()=>frame.click()
+   remove.textContent='Remove';remove.onclick=()=>{try{localStorage.removeItem(storageKey)}catch{}portrait='';drawPortrait()}
+   tools.append(change,remove)
+  }else{frame.innerHTML='<div class="initial">EJ<span>DO WHAT EXCITES</span></div>';tools.textContent='Add portrait · this device'}
+ }
+ frame.onclick=()=>{clearTimeout(cover.delay);upload(url=>{
+  portrait=url;drawPortrait()
+  try{localStorage.setItem(storageKey,url)}catch{tools.append(' Preview only')}
+ },false)}
+ drawPortrait()
+ skip.hidden=true
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+ function enter(){
+  clearTimeout(cover.delay)
+  if(reduce){endIntro();return}
+  if(cover.leaving)return
+  cover.leaving=true
+  const fade=cover.animate([{opacity:1},{opacity:0}],{duration:740,easing:'ease-in-out',fill:'forwards'})
+  opening.push(fade);fade.onfinish=endIntro
+ }
+ $('enterYear').onclick=enter
+ cover.onpointerdown=e=>e.stopPropagation()
+ cover.onwheel=e=>{e.stopPropagation();e.preventDefault()}
+ if(portrait&&!reduce)cover.delay=setTimeout(enter,4650)
+ opening=[{cancel:()=>clearTimeout(cover.delay)}]
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')endIntro()})
+document.addEventListener('pointerdown',e=>{if(!stage.contains(e.target))endIntro()})
+stage.addEventListener('wheel',endIntro)
+const rollDB=new Promise(resolve=>{
+ let r=indexedDB.open('still2027-photos',1)
+ r.onupgradeneeded=()=>r.result.createObjectStore('roll',{keyPath:'id',autoIncrement:true})
+ r.onsuccess=()=>resolve(r.result)
+ r.onerror=()=>resolve(null)
+})
+let importing=false,report='',picking=null
+async function rollOp(type,arg){
+ const db=await rollDB
+ if(!db)throw Error('Storage unavailable')
+ return new Promise((ok,bad)=>{
+ const tr=db.transaction('roll',type==='getAll'?'readonly':'readwrite')
+ const store=tr.objectStore('roll'),q=type==='getAll'?store.getAll():store[type](arg)
+ tr.oncomplete=()=>ok(q.result)
+ tr.onabort=()=>bad(tr.error)
+ })
+}
+async function addBatch(list){
+ if(importing||!list.length)return
+ importing=true;let added=0,missed=0
+ for(const f of list){
+ let bitmap
+ try{
+ bitmap=await createImageBitmap(f)
+ const k=Math.min(1,1600/Math.max(bitmap.width,bitmap.height)),cv=document.createElement('canvas')
+ cv.width=Math.max(1,Math.round(bitmap.width*k));cv.height=Math.max(1,Math.round(bitmap.height*k))
+ const g=cv.getContext('2d');g.drawImage(bitmap,0,0,cv.width,cv.height)
+ let url=cv.toDataURL('image/webp',.92)
+ const ratio=Math.min(1,280/Math.max(cv.width,cv.height));cv.width=Math.max(1,Math.round(cv.width*ratio));cv.height=Math.max(1,Math.round(cv.height*ratio))
+ g.drawImage(bitmap,0,0,cv.width,cv.height)
+ await rollOp('add',{url,thumb:cv.toDataURL('image/webp',.83)});added++
+ }catch{missed++}finally{bitmap?.close()}
+ report='Saved '+added+' of '+list.length+(missed?' · '+missed+' failed. Try JPEG or PNG and check free space.':'')
+ if($('rollStatus'))$('rollStatus').textContent=report
+ }
+ importing=false;if(d.open&&$('rollGrid'))tray(picking)
+}
+async function tray(slot=null){
+ picking=slot
+ let rows
+ try{rows=await rollOp('getAll')}catch{show('Photo tray','Local storage is unavailable. Open the downloaded file in a regular browser window.');return}
+ const pages=Math.ceil(rows.length/24)
+ show('Photo tray','<small>'+rows.length+' PHOTOS · THIS BROWSER ONLY</small><p>'+(slot===null?'Collect photos now. Decide where they go later. Keep the originals on your device.':'Choose a photo for '+esc(b.items[slot].title)+'.')+'</p><button class=dark id=batch '+(importing?'disabled':'')+'>Add photos</button><input id=files type=file accept="image/*" multiple hidden style="display:none">'+Array.from({length:pages},(_,j)=>'<button data-sheet="'+j+'">Save contact sheet'+(pages>1?' '+(j+1):'')+'</button>').join('')+'<p role=status id=rollStatus>'+esc(report)+'</p><div id=rollGrid>'+rows.map(r=>'<button data-photo="'+r.id+'"><img loading=lazy src="'+r.thumb+'" alt="Photo '+r.id+'"><small>#'+r.id+'</small></button>').join('')+'</div>')
+ $('batch').onclick=()=>$('files').click()
+ $('files').onchange=e=>{$('batch').disabled=true;addBatch(Array.from(e.target.files))}
+ content.querySelectorAll('[data-sheet]').forEach(el=>el.onclick=()=>{let page=+el.dataset.sheet;contact(rows.slice(24*page,24*page+24),page)})
+ content.querySelectorAll('[data-photo]').forEach(el=>el.onclick=()=>{
+ let row=rows.find(r=>r.id===+el.dataset.photo)
+ show('Photo #'+row.id,'<img style="height:auto;max-height:50dvh" src="'+row.url+'" alt="Selected photo"><button id=backRoll>Back to tray</button>'+(slot!==null&&own()?'<button id=chooseRoll class=dark>Use on card</button>':'')+'<button id=removeRoll>Remove from tray</button>')
+ $('backRoll').onclick=()=>tray(slot)
+ if($('chooseRoll'))$('chooseRoll').onclick=()=>{attach(slot,row.url)}
+ $('removeRoll').onclick=async()=>{if(confirm('Remove photo #'+row.id+' from this tray? Existing cards will keep their copies.')){await rollOp('delete',row.id);report='';tray(slot)}}
+ })
+}
+async function contact(rows,page){
+ const sheet=document.createElement('canvas'),g=sheet.getContext('2d'),cols=Math.min(rows.length,4)
+ sheet.width=cols*400+48;sheet.height=120+Math.ceil(rows.length/cols)*410
+ g.fillStyle='#f7f1e4';g.fillRect(0,0,sheet.width,sheet.height);g.fillStyle='#362c22';g.font='italic 38px Georgia';g.fillText('Still Developing   /   2027',32,64)
+ for(let i=0;i<rows.length;i++){
+ const row=rows[i],im=new Image();im.src=row.url;await im.decode()
+ let x=36+i%cols*400,y=98+Math.floor(i/cols)*410,k=Math.min(376/im.width,350/im.height)
+ g.drawImage(im,x+(376-im.width*k)/2,y+(350-im.height*k)/2,im.width*k,im.height*k)
+ g.font='24px monospace';g.fillText('#'+row.id,x,y+382)
+ }
+ sheet.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Still-Developing-Photos-'+(page+1)+'.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)},'image/jpeg',.92)
+}
+$('trayBtn').onclick=()=>tray()
+
+const readyPhotos=Object.values(memories).map(url=>{const im=imgs[url]=new Image();im.src=url;return im.decode()})
+Promise.all([base.decode(),document.fonts.load('500 30px Caveat'),...readyPhotos]).then(async()=>{
+ wall.style.transition='none';paint();overview();wall.getBoundingClientRect();wall.style.transition=''
+
+ if(!(await openLink())&&!d.open)playOrigin()
+})
