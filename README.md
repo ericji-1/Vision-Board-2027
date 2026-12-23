@@ -4,7 +4,7 @@ A corkboard for 2027 by Eric Ji. A photo of a trip with a friend becomes a plan 
 
 ## Run it
 
-Use Node.js 20 or newer. Run `npm test` from this folder. The build uses only Node’s standard library. Open `dist/index.html` in a browser to explore the complete board offline. The opening portrait can be added on the device. The Tape button accepts a Spotify playlist link and needs an internet connection for playback.
+Use Node.js 20 or newer. Run `npm test` from this folder. The build uses only Node’s standard library. Open `dist/index.html` in a browser to explore the complete board offline. The opening portrait can be added on the device.
 
 ## Make a copy
 
