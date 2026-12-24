@@ -79,8 +79,8 @@ dialog{overflow:hidden;padding:0;max-height:90dvh}
 @media print{section{break-inside:avoid}section p{font-size:16px}}
 body{font-size:16px}
 #content p:has(input[type=checkbox]) label{font:inherit;letter-spacing:0;cursor:pointer;flex:1}
-.exposed{position:relative;background:#eae2d4;margin:12px 0}
-#content .exposed img{margin:0;transition:filter .65s ease}
+.exposed{position:relative;background:transparent;margin:12px 0}
+#content .exposed img,#content #editPreview{width:100%;height:auto;max-height:44dvh;object-fit:contain;background:transparent;border:0;box-shadow:none;margin:0 auto;transition:filter .65s ease}
 #stamp:not(:empty){position:absolute;right:10px;bottom:10px;font:bold 13px monospace;color:#933814;letter-spacing:1px;border:2px solid;padding:4px;transform:rotate(-4deg);background:#fffbebdd}
 #statusline{font:13px monospace;color:#805634}
 .writing{margin-top:12px;padding:12px;background:#efe6d6}

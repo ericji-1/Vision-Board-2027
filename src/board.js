@@ -10,7 +10,7 @@ const collection=pins.concat([[0,0,80,80],[0,0,92,90],[0,0,109,91],[0,0,120,56],
 const titles=['Launch our app','Ship the first build','Partner with pro athletes','Statistics at Purdue','Study consistently','Explore premed','Learn about medicine','Bench 315 lb','Build healthier habits','Train consistently','Back to the mountains','Hike the Norwegian fjords','See a new concert','Make time for family','Make friends and go on dates','Dinner in Shanghai','Spend less','Earn more']
 const steps=['Ask athletes what they want to improve|Test form feedback across sports|Collect feedback','Build the first prototype|Test with athletes|Launch the app','Show a coach|Arrange a pro trial|Agree on a partnership','Choose a tennis question|Analyze the data|Share my findings','Block study time|Keep it for a month','Meet a premed advisor|Map out prerequisites','Talk to a physician|Reflect on the experience','Log my baseline|Reach 275|Reach 315','Plan meals|Cook consistently','Schedule sessions|Review my training log','Choose a friend to travel with|Set dates|Take the photo','Choose a route|Book the trip|Reach the viewpoint','Find a show|Go with friends','Call home|Plan a weekend together','Invite a teammate to hit|Organize a weekend trip|Ask someone on a date','Call family in Shanghai|Book the trip|Share a meal','Review expenses|Set a budget','Choose an income project|Earn my first dollar']
 const memories={"3": "data:image/webp;base64,{{bell-tower.webp}}", "7": "data:image/webp;base64,{{bench.webp}}", "10": "data:image/webp;base64,{{mountains.webp}}", "13": "data:image/webp;base64,{{family.webp}}", "15": "data:image/webp;base64,{{shanghai.webp}}"}
-const reflections=["My friends and I are building a sports biomechanics app. In 2027, I want to watch an athlete use it to spot something in their form and fix it on the next rep.", "I want to put our first build in the hands of athletes from different sports and see what actually helps them.", "I\u2019d love to watch a pro try our app and hear what they notice that we missed.", "I came to Purdue to study statistics. This year I want to use it to answer a question from the tennis court.", "I want to sit down and study on an ordinary Tuesday, even when the exam is weeks away.", "My family\u2019s experiences with health made me curious about medicine. I want to give myself a chance to find out if it fits.", "I want to hear what an ordinary day in medicine looks like, including the parts I wouldn\u2019t see in class.", "Three plates on each side. I want a photo from the day I finally get that rep.", "I want a few meals I actually like making, even on a busy week.", "I want the energy to say yes when someone asks if I\u2019m up for a hike.", "I already have this photo with a friend in the mountains. In 2027, I want to take another one in Norway.", "Pick a trail with a view of the fjords and make the trip happen.", "I want a song that takes me right back to the crowd.", "Even when school gets busy, I want to know what\u2019s happening at home.", "I want to be the person who gets the plan out of the group chat. And when I like someone, I want to ask them out.", "When I picture going back to Shanghai, I see the skyline first. Then I think about everyone I want to sit down with for dinner.", "I\u2019d like to spend less on things I forget about and save more for trips I\u2019ll remember.", "I want to earn enough from something I build to help pay for my next trip."]
+const reflections=["My friends and I are building a sports biomechanics app. In 2027, I want to watch an athlete use it to spot a problem with their form and correct it on the next rep.","I want to put our first build in the hands of athletes from different sports and see what actually helps them.","I’d love to watch a pro try our app and hear what they spotted that we missed.","I came to Purdue to study statistics. This year, I want to use what I’ve learned to answer a question from the tennis court.","I want to sit down and study on an ordinary Tuesday, even when the exam is weeks away.","My family’s experiences with health problems made me curious about medicine. I want to find out if it’s right for me.","I want to hear what an ordinary day in medicine looks like, including the parts I wouldn’t see in class.","I want a photo of the moment I finally bench 315 pounds, with three plates on each side.","I want to learn to cook a few meals I’ll look forward to eating, even during a busy week.","I want the energy to say yes when someone asks if I’m up for a hike.","I already have this photo with a friend in the mountains. In 2027, I want to take another one in Norway.","I want to hike a trail in Norway and see the fjords from the top.","I want a song that takes me right back to the crowd.","Even when school gets busy, I want to know what’s happening at home.","I want to be the one who gets the plan out of the group chat. When I like someone, I want to ask them out.","When I picture going back to Shanghai, I see the skyline first. Then I think about everyone I want to sit down with for dinner.","I’d like to spend less on things I forget about and save more for trips I’ll remember.","I want to earn enough from something I build to help pay for my next trip."]
 const group=i=>[0,0,0,1,1,1,1,2,2,2,3,3,3,4,4,4,5,5][i]
 let original={name:'Eric Ji',items:photos.map((r,i)=>({title:titles[i],tasks:steps[i].split('|'),done:[],color:i===0||i===12||!!memories[i],pic:memories[i],note:reflections[i]})),pins:[]},b=original,db,all=[],z=1,x=0,y=0,drag,timer,imgs={},snap=[],sound=false
 const own=()=>b!==original&&b!==linked, req=indexedDB.open('still2027',1)
@@ -18,19 +18,32 @@ req.onupgradeneeded=()=>req.result.createObjectStore('boards',{keyPath:'id'})
 let localReady;const loaded=new Promise(resolve=>localReady=resolve);req.onerror=()=>localReady();req.onsuccess=()=>{db=req.result;let r=db.transaction('boards').objectStore('boards').getAll();r.onerror=()=>localReady();r.onsuccess=()=>{all=r.result.map(refreshDefaults);localReady()}}
 function save(synced=false){if(!own())return;if(synced!==true)b.synced=false;if(!db)return say('Storage unavailable. Export before leaving.');let t=db.transaction('boards','readwrite');t.objectStore('boards').put(b);t.onabort=()=>say('Storage full. Export before leaving.')}
 function say(s){clearTimeout(timer);tip.innerHTML='<span>'+esc(s)+'</span>';timer=setTimeout(()=>tip.innerHTML='',3600)}
+const detailsSheet=new Image();detailsSheet.src='data:image/webp;base64,{{details.webp}}'
 const concert=new Image();concert.src='data:image/webp;base64,{{concert.webp}}'
 const sports=new Image();sports.src='data:image/webp;base64,{{sports.webp}}'
 const scenes=new Image()
 scenes.src='data:image/webp;base64,{{scenes.webp}}'
 const cells={0:0,2:1,14:2,17:3,1:4,3:5,7:6,10:7,13:8}
 function template(i){
+ const tile=[4,5,6,8,9,11,16].indexOf(i)
+ if(tile>=0){
+  const w=detailsSheet.width/2,h=detailsSheet.height/4
+  return [detailsSheet,tile%2*w+12,Math.floor(tile/2)*h+12,w-24,h-24]
+ }
  if(i===12)return [concert,0,750,864,560]
  if(i<3)return [sports,[0,2,1][i]*724+12,12,700,700]
  if(!(i in cells))return [base,...photos[i]]
  const n=cells[i],w=scenes.width/3,h=scenes.height/3
  return [scenes,n%3*w+12,Math.floor(n/3)*h+12,w-24,h-24]
 }
-const crops=[];function src(i){if(crops[i])return crops[i];let a=photos[i],t=document.createElement('canvas');const args=template(i);t.width=i===12?864:a[2];t.height=i===12?560:a[3];const k=Math.max(t.width/args[3],t.height/args[4]),w=t.width/k,h=t.height/k;t.getContext("2d").drawImage(args[0],args[1]+(args[3]-w)/2,args[2]+(args[4]-h)/2,w,h,0,0,a[2],a[3]);return crops[i]=t.toDataURL()}
+const crops=[]
+function src(i){
+ if(crops[i])return crops[i]
+ const [im,x,y,w,h]=template(i),canvas=document.createElement('canvas')
+ canvas.width=Math.floor(w);canvas.height=Math.floor(h)
+ canvas.getContext('2d').drawImage(im,x,y,w,h,0,0,canvas.width,canvas.height)
+ return crops[i]=canvas.toDataURL()
+}
 function image(url){if(!imgs[url]){let im=imgs[url]=new Image;im.onload=()=>paint();im.src=url}return imgs[url]}
 // The fixed cork surface is built once in board coordinates.
 let backing
@@ -167,7 +180,7 @@ function layer(r,kind,i){
  const [a,h,w,l]=r,el=document.createElement('div'),surface=document.createElement('canvas')
  el.className='piece '+kind;el.tabIndex=0;el.setAttribute('role','button')
  el.style.cssText='left:'+a+'px;top:'+h+'px;width:'+w+'px;height:'+l+'px;--tilt:'+(angles[i]||0)+'deg;--ink:'+([0,3,7,10,13].includes(i)?'#bc2915':'#edd3a7')
- el.dataset.slot=pieces.length;el.append(surface);wall.append(el);surface.width=w*(kind==='pin'?4:1);surface.height=l*(kind==='pin'?4:1)
+ el.dataset.slot=pieces.length;el.append(surface);wall.append(el);surface.width=w*(kind==='pin'?4:3);surface.height=l*(kind==='pin'?4:3)
  el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();kind==='photo'?card(i):pin(i)}}
  pieces.push({el,surface,r,angle:kind==='photo'?angles[i]:0})
  if(kind==='pin')el.style.setProperty('--tilt','0deg')
@@ -333,7 +346,18 @@ function drawWords(){
  if(b!==original)label(685,890,289,25,titleOf()+' · 2027 · '+b.name,15,'Georgia','#e7bd76')
 }
 const fields=[['heading','Board title','Still Developing'],['name','Your name','Eric Ji'],['motto','Center sticky note','Do What Excites'],['strength','Gym note','Bench 315 lb'],['money','Money note','Spend less,\nearn more'],['sketch','Sketch heading','Sports\nBiomechanics']]
+const previousNotes=["My friends and I are building a sports biomechanics app. In 2027, I want to watch an athlete use it to spot something in their form and fix it on the next rep.",null,"I’d love to watch a pro try our app and hear what they notice that we missed.","I came to Purdue to study statistics. This year I want to use it to answer a question from the tennis court.",null,"My family’s experiences with health made me curious about medicine. I want to give myself a chance to find out if it fits.",null,"Three plates on each side. I want a photo from the day I finally get that rep.","I want a few meals I actually like making, even on a busy week.",null,null,"Pick a trail with a view of the fjords and make the trip happen.",null,null,"I want to be the person who gets the plan out of the group chat. And when I like someone, I want to ask them out.",null,null,null]
+function sentence(value){
+ const text=String(value??'').trim().replace(/^i(?=\s|['’]|$)/,'I').replace(/\bi(?=\s|['’]|$)/g,'I').replace(/^[a-z]/,c=>c.toUpperCase())
+ if(!text||/[.!?…]["”’)]*$/.test(text))return text
+ return text.replace(/[,;:]+$/,'')+'.'
+}
 function refreshDefaults(board){
+ board.items.forEach((t,i)=>{
+  if(!t)return
+  if(previousNotes[i]&&t.note===previousNotes[i])t.note=reflections[i]
+ })
+
  const show=board.items[12]
  if(show&&!show.pic&&!show.concertV1){show.color=true;show.concertV1=true}
  const old=[
@@ -347,6 +371,8 @@ function refreshDefaults(board){
  })
  if(board.items[2]?.title==='Work with tennis pros')board.items[2].title=titles[2]
  if(board.sketch==='Tennis Serve\nBiomechanics')board.sketch=''
+ board.items.forEach(t=>{if(t)t.note=sentence(t.note)})
+ for(const k in board.pinNotes)board.pinNotes[k]=sentence(board.pinNotes[k])
  return board
 }
 let currentRevision=null
@@ -415,7 +441,8 @@ $('editor').onclick=boardEditor
 function paint(){
  drawBacking()
  photos.forEach((r,i)=>{
- const {el,surface}=pieces[i],g=surface.getContext('2d'),w=surface.width,l=surface.height,t=b.items[i]
+ const {el,surface}=pieces[i],g=surface.getContext('2d'),w=surface.width/3,l=surface.height/3,t=b.items[i]
+ g.setTransform(3,0,0,3,0,0);g.imageSmoothingQuality='high'
 
  el.setAttribute('aria-label',t?.title||'Add a goal in '+topics[group(i)])
  g.fillStyle='#fff6e6';g.fillRect(0,0,w,l)
@@ -524,7 +551,7 @@ function pin(i,slot=18+i){
    b=all.find(a=>a.personalDraft)||cleanBoard(original)
    if(!b.personalDraft){b.personalDraft=true;all.push(b)}
   }
-  ;(b.pinNotes??={})[slot]=field.value.trim()
+  ;(b.pinNotes??={})[slot]=sentence(field.value)
   save();paint();d.close();say(field.value.trim()?'Pin description saved':'Description cleared')
  }
  if($('replacePin')){
@@ -598,7 +625,7 @@ function card(i){
  const openingCard=!d.open,t=b.items[i]
  resetLift();if(!t)return own()?edit(i):undefined
  const list=t.tasks.map((task,j)=>'<p><input type=checkbox id="step'+j+'" aria-label="'+esc(task)+'" '+(t.done[j]?'checked ':'')+(own()?'':'disabled')+' onchange="tick('+i+','+j+',this.checked)"><label for="step'+j+'">'+esc(task)+'</label></p>').join('')
- show(t.title,'<small>'+esc(topics[group(i)].toUpperCase())+' · '+(i+1)+' / 18</small><div class="exposed"><img id=exposure alt="'+esc(t.title)+'" src="'+visibleImage(t,i)+'" style="filter:'+filmFilter(t,i)+'"><span id=stamp></span></div><div id=statusline aria-live=polite></div>'+list+'<div id=afterFilm></div><p class=reflection>'+esc(t.note)+'</p><div id=actions></div><button id=nextCard>Next photo</button>')
+ show(t.title,'<small>'+esc(topics[group(i)].toUpperCase())+' · '+(i+1)+' / 18</small><div class="exposed"><img id=exposure alt="'+esc(t.title)+'" src="'+visibleImage(t,i)+'" style="filter:'+filmFilter(t,i)+'"><span id=stamp></span></div><div id=statusline aria-live=polite></div>'+list+'<div id=afterFilm></div><p class=reflection>'+esc(sentence(t.note))+'</p><div id=actions></div><button id=nextCard>Next photo</button>')
  $('nextCard').onclick=()=>card((i+1)%18)
  details(i)
  if(openingCard&&!matchMedia('(prefers-reduced-motion: reduce)').matches)reveal(i)
@@ -607,7 +634,7 @@ function details(i){
  const t=b.items[i],done=completed(t)
  $('stamp').textContent=done?'✓ '+stampDate(t):''
  $('statusline').textContent=own()?t.done.filter(Boolean).length+' of '+t.tasks.length+' milestones'+(done?' · Developed':''):(actual(t)?'Developed · '+stampDate(t):t.pic?'From my camera roll · 2027 goal':'Vision · 2027')
- $('afterFilm').innerHTML=(actual(t)?compareHTML(t,i):'')+(done&&own()?'<div class="writing"><label for=reflection>What do you want to remember?</label><textarea id=reflection rows=2 maxlength=1200 placeholder="Write a few words…">'+esc(t.reflection)+'</textarea><small>Saved with this board</small></div>':done&&t.reflection?'<p class=reflection>'+esc(t.reflection)+'</p>':'')
+ $('afterFilm').innerHTML=(actual(t)?compareHTML(t,i):'')+(done&&own()?'<div class="writing"><label for=reflection>What do you want to remember?</label><textarea id=reflection rows=2 maxlength=1200 placeholder="Write a few words…">'+esc(sentence(t.reflection))+'</textarea><small>Saved with this board</small></div>':done&&t.reflection?'<p class=reflection>'+esc(sentence(t.reflection))+'</p>':'')
  if($('reflection'))$('reflection').oninput=e=>{t.reflection=e.target.value;save()}
  $('actions').innerHTML=own()?'<button class=dark id=replacePhoto>'+(done?(t.memory?'Change memory':'Add memory'):'Replace photo')+'</button><button id=fromRoll>From tray</button><button id=editDetails>Edit details</button>'+(actual(t)?'<button id=removeMemory>Remove memory</button>':''):''
  if(!own())return
@@ -626,11 +653,11 @@ function tick(i,j,v){
  if(!old&&completed(t)){flashFilm(im);if(sound)paper()}
 }
 
-function edit(i,fromEditor=false){if(!own())return;let t=b.items[i]||{tasks:[]},photo=t.pic;show('Edit photo & text','<img id=editPreview alt="Vision photo" src="'+(framed(photo)||src(i))+'"><button id=swap>Change image</button><button id=resetImage>Use template</button>'+'<label>Goal<input id=goal maxlength=65 value="'+esc(t.title)+'"></label><label>Milestones · one per line<textarea rows=4 id=tasks>'+esc(t.tasks.join('\n'))+'</textarea></label><label>Reflection<textarea id=note>'+esc(t.note)+'</textarea></label><p><input type=checkbox id=color '+(t.color?'checked':'')+'>Existing memory · full color</p><button class=dark id=commit>Save card</button>')
+function edit(i,fromEditor=false){if(!own())return;let t=b.items[i]||{tasks:[]},photo=t.pic;show('Edit photo & text','<img id=editPreview alt="Vision photo" src="'+(framed(photo)||src(i))+'"><button id=swap>Change image</button><button id=resetImage>Use template</button>'+'<label>Goal<input id=goal maxlength=65 value="'+esc(t.title)+'"></label><label>Milestones · one per line<textarea rows=4 id=tasks>'+esc(t.tasks.join('\n'))+'</textarea></label><label>Reflection<textarea id=note>'+esc(sentence(t.note))+'</textarea></label><p><input type=checkbox id=color '+(t.color?'checked':'')+'>Existing memory · full color</p><button class=dark id=commit>Save card</button>')
 $('swap').onclick=()=>upload(url=>{if(!$('editPreview'))return;photo=url;$('editPreview').src=url;$('color').checked=true},false)
 $('resetImage').onclick=()=>{photo=undefined;$('editPreview').src=src(i);$('color').checked=i===12}
 if(fromEditor)$('commit').insertAdjacentHTML('afterend','<button onclick="boardEditor()">Cancel</button>')
-$('commit').onclick=()=>{let a=$('tasks').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!a.length||!goal.value.trim())return alert('Enter a goal and at least one milestone.');let r=b.items[i]={...t,pic:photo,paper:photo?false:t.paper,title:goal.value.trim(),tasks:a,done:a.map((s,i)=>!!t.done?.[s===t.tasks[i]?i:t.tasks.indexOf(s)]),note:note.value,color:color.checked};updateDate(r);save();paint();if(fromEditor)boardEditor();else card(i)}}
+$('commit').onclick=()=>{let a=$('tasks').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!a.length||!goal.value.trim())return alert('Enter a goal and at least one milestone.');let r=b.items[i]={...t,pic:photo,paper:photo?false:t.paper,title:goal.value.trim(),tasks:a,done:a.map((s,i)=>!!t.done?.[s===t.tasks[i]?i:t.tasks.indexOf(s)]),note:sentence(note.value),color:color.checked};updateDate(r);save();paint();if(fromEditor)boardEditor();else card(i)}}
 function start(){show('The Darkroom','<label>Board name<input maxlength=32 id=who placeholder="Your name"></label><p>Start a board in this browser. Each milestone brings a little color back into your photos.</p><button onclick="make(3)">Edit a copy of Eric’s goals</button><button onclick="make(0)">Use the six themed clusters</button><button onclick="make(1)">Empty photo slots</button><button onclick="make(2)">Guide me</button>')}
 function make(mode){toggleArrange(false);historyBack=[];historyForward=[];let n=who.value.trim()||'My year';b={id:Date.now(),name:n,items:Array(18).fill(null),pins:[],empty:mode===1};if(mode===0)b.items=original.items.map((t,i)=>({title:topics[group(i)]+' goal',tasks:['Choose a goal','Take the first step','Document it'],done:[],paper:false}));if(mode===3)b.items=original.items.map((t,i)=>t?{title:t.title,tasks:[...t.tasks],done:[],color:false,paper:false}:null);all.push(b);save();paint();overview();d.close();if(mode===2)guide(0);else say('Open a photo to start your checklist')}
 const prompts=[
@@ -718,7 +745,7 @@ async function wallpaper(phone){
 async function book(){
  await ready()
  const rows=b.items.map((t,i)=>t&&!b.hide?.[i]?{t,i}:null).filter(Boolean)
- album.innerHTML='<section><small>2027 · PHOTO ALBUM</small><h1>'+esc(titleOf())+'</h1><p>'+esc(b.name)+'</p><img src="'+snapshot()+'"><p class=journal>'+esc(motto())+'</p><p>'+rows.filter(v=>completed(v.t)).length+' of '+rows.length+' goals developed</p></section>'+rows.map(({t,i},n)=>'<section><small>'+esc(topics[group(i)])+' &nbsp; / &nbsp; '+esc(t.date||'2027')+'</small><h2>'+esc(t.title)+'</h2>'+(actual(t)?compareHTML(t,i):'<img style="filter:'+filmFilter(t,i)+'" src="'+(framed(t.pic)||src(i))+'">')+t.tasks.map((s,j)=>'<p>'+(t.done[j]?'✓ ':'○ ')+esc(s)+'</p>').join('')+'<p>'+esc(t.note)+'</p><p class=journal>'+esc(completed(t)?t.reflection:'')+'</p>'+(n===rows.length-1?'<div class=end>The year is over. You’re still developing.</div>':'')+'</section>').join('')
+ album.innerHTML='<section><small>2027 · PHOTO ALBUM</small><h1>'+esc(titleOf())+'</h1><p>'+esc(b.name)+'</p><img src="'+snapshot()+'"><p class=journal>'+esc(motto())+'</p><p>'+rows.filter(v=>completed(v.t)).length+' of '+rows.length+' goals developed</p></section>'+rows.map(({t,i},n)=>'<section><small>'+esc(topics[group(i)])+' &nbsp; / &nbsp; '+esc(t.date||'2027')+'</small><h2>'+esc(t.title)+'</h2>'+(actual(t)?compareHTML(t,i):'<img style="filter:'+filmFilter(t,i)+'" src="'+(framed(t.pic)||src(i))+'">')+t.tasks.map((s,j)=>'<p>'+(t.done[j]?'✓ ':'○ ')+esc(s)+'</p>').join('')+'<p>'+esc(sentence(t.note))+'</p><p class=journal>'+esc(completed(t)?sentence(t.reflection):'')+'</p>'+(n===rows.length-1?'<div class=end>The year is over. You’re still developing.</div>':'')+'</section>').join('')
  await Promise.all([...album.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));d.close();setTimeout(()=>print(),120)
 }
 
@@ -915,7 +942,7 @@ async function contact(rows,page){
 $('trayBtn').onclick=()=>tray()
 
 const readyPhotos=Object.values(memories).map(url=>{const im=imgs[url]=new Image();im.src=url;return im.decode()})
-Promise.all([loaded,base.decode(),concert.decode(),sports.decode(),scenes.decode(),sheet.decode(),second.decode(),logo.decode(),document.fonts.load('500 30px Caveat'),...readyPhotos]).then(async()=>{
+Promise.all([loaded,detailsSheet.decode(),base.decode(),concert.decode(),sports.decode(),scenes.decode(),sheet.decode(),second.decode(),logo.decode(),document.fonts.load('500 30px Caveat'),...readyPhotos]).then(async()=>{
  wall.style.transition='none';paint();overview();wall.getBoundingClientRect();wall.style.transition=''
 
  if(!(await openLink())&&!d.open){await restoreBoard();paint();if(!d.open)playOrigin()}
