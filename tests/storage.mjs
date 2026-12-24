@@ -32,3 +32,20 @@ assert.equal((await send('view/'+share.key,'a')).status,404)
 assert.equal((await send('copy/'+first.key,'a','DELETE')).status,200)
 assert.equal(files.size,0)
 console.log('All storage checks passed')
+
+const { DatabaseSync } = await import('node:sqlite')
+const db = new DatabaseSync(':memory:')
+const DB={prepare(sql){const stmt=db.prepare(sql);let args=[]
+ return {bind(...values){args=values;return this},run(){return {meta:stmt.run(...args)}},first(){return stmt.get(...args)}}}}
+function latest(id,data){
+ return worker.fetch(new Request(origin+'/api/latest',{method:data?'POST':'GET',headers:{'X-Board':'2027','Content-Type':'application/json',Origin:origin,'oai-authenticated-user-id':id},body:JSON.stringify(data)}),{DB,BUCKET})
+}
+assert.equal((await latest('a').then(r=>r.json())).revision,null)
+const a=await latest('a',{...board,pins:['image'],pinNotes:{18:'test'}}).then(r=>r.json())
+assert.ok(a.revision)
+assert.equal((await latest('a',board)).status,409)
+assert.equal((await latest('b').then(r=>r.json())).revision,null)
+assert.equal((await latest('a').then(r=>r.json())).pinNotes[18],'test')
+assert.equal(JSON.parse(db.prepare('SELECT board_text FROM saved_boards').get().board_text).pins,undefined)
+assert.equal((await latest('a',{...board,revision:a.revision})).status,200)
+console.log('Private revision tests passed')

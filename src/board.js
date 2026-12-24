@@ -7,21 +7,23 @@ const topics=['Build','Become','Strength','Explore','Connect','Independence'],ar
 const photos=[[109,109,260,154],[135,285,121,94],[305,299,124,84],[626,106,236,187],[657,318,147,53],[912,88,139,124],[878,235,126,102],[1157,110,282,194],[1484,117,110,112],[1455,265,126,105],[96,525,264,189],[411,518,110,115],[376,666,111,72],[586,571,261,157],[875,560,212,165],[610,749,211,88],[1139,701,116,80],[1269,713,114,82]]
 const pins=[[462,310,66,88],[548,408,76,76],[1016,271,71,71],[1353,327,79,79],[974,394,83,80],[1064,435,106,49],[840,746,49,106],[1189,786,58,87]]
 const collection=pins.concat([[0,0,80,80],[0,0,92,90],[0,0,109,91],[0,0,120,56],[0,0,45,90],[0,0,110,77],[0,0,84,91],[0,0,108,57],[0,0,80,80]])
-const titles=['Launch our app','Ship the first build','Work with tennis pros','Statistics at Purdue','Study consistently','Explore premed','Learn about medicine','Bench 315 lb','Build healthier habits','Train consistently','Back to the mountains','Hike the Norwegian fjords','See a new concert','Make time for family','Make friends and go on dates','Dinner in Shanghai','Spend less','Earn more']
-const steps=['Ask teammates what they want to fix|Test a serve on court|Collect feedback','Build the first prototype|Test with players|Launch the app','Show a coach|Arrange a pro trial|Agree on a partnership','Choose a tennis question|Analyze the data|Share my findings','Block study time|Keep it for a month','Meet a premed advisor|Map out prerequisites','Talk to a physician|Reflect on the experience','Log my baseline|Reach 275|Reach 315','Plan meals|Cook consistently','Schedule sessions|Review my training log','Choose a friend to travel with|Set dates|Take the photo','Choose a route|Book the trip|Reach the viewpoint','Find a show|Go with friends','Call home|Plan a weekend together','Invite a teammate to hit|Organize a weekend trip|Ask someone on a date','Call family in Shanghai|Book the trip|Share a meal','Review expenses|Set a budget','Choose an income project|Earn my first dollar']
+const titles=['Launch our app','Ship the first build','Partner with pro athletes','Statistics at Purdue','Study consistently','Explore premed','Learn about medicine','Bench 315 lb','Build healthier habits','Train consistently','Back to the mountains','Hike the Norwegian fjords','See a new concert','Make time for family','Make friends and go on dates','Dinner in Shanghai','Spend less','Earn more']
+const steps=['Ask athletes what they want to improve|Test form feedback across sports|Collect feedback','Build the first prototype|Test with athletes|Launch the app','Show a coach|Arrange a pro trial|Agree on a partnership','Choose a tennis question|Analyze the data|Share my findings','Block study time|Keep it for a month','Meet a premed advisor|Map out prerequisites','Talk to a physician|Reflect on the experience','Log my baseline|Reach 275|Reach 315','Plan meals|Cook consistently','Schedule sessions|Review my training log','Choose a friend to travel with|Set dates|Take the photo','Choose a route|Book the trip|Reach the viewpoint','Find a show|Go with friends','Call home|Plan a weekend together','Invite a teammate to hit|Organize a weekend trip|Ask someone on a date','Call family in Shanghai|Book the trip|Share a meal','Review expenses|Set a budget','Choose an income project|Earn my first dollar']
 const memories={"3": "data:image/webp;base64,{{bell-tower.webp}}", "7": "data:image/webp;base64,{{bench.webp}}", "10": "data:image/webp;base64,{{mountains.webp}}", "13": "data:image/webp;base64,{{family.webp}}", "15": "data:image/webp;base64,{{shanghai.webp}}"}
-const reflections=["Club tennis gave me friends at Purdue. Now I want to bring our app to the courts and see if it helps someone fix their serve.", "My friends and I want to launch our biomechanics app in 2027. I want a player to see what to change before their next rep.", "I\u2019d love to watch a pro try our app and hear what they notice that we missed.", "I came to Purdue to study statistics. This year I want to use it to answer a question from the tennis court.", "I want to sit down and study on an ordinary Tuesday, even when the exam is weeks away.", "My family\u2019s experiences with health made me curious about medicine. I want to give myself a chance to find out if it fits.", "I want to hear what an ordinary day in medicine looks like, including the parts I wouldn\u2019t see in class.", "Three plates on each side. I want a photo from the day I finally get that rep.", "I want a few meals I actually like making, even on a busy week.", "I want the energy to say yes when someone asks if I\u2019m up for a hike.", "I already have this photo with a friend in the mountains. In 2027, I want to take another one in Norway.", "Pick a trail with a view of the fjords and make the trip happen.", "I want a song that takes me right back to the crowd.", "Even when school gets busy, I want to know what\u2019s happening at home.", "I want to be the person who gets the plan out of the group chat. And when I like someone, I want to ask them out.", "When I picture going back to Shanghai, I see the skyline first. Then I think about everyone I want to sit down with for dinner.", "I\u2019d like to spend less on things I forget about and save more for trips I\u2019ll remember.", "I want to earn enough from something I build to help pay for my next trip."]
+const reflections=["My friends and I are building a sports biomechanics app. In 2027, I want to watch an athlete use it to spot something in their form and fix it on the next rep.", "I want to put our first build in the hands of athletes from different sports and see what actually helps them.", "I\u2019d love to watch a pro try our app and hear what they notice that we missed.", "I came to Purdue to study statistics. This year I want to use it to answer a question from the tennis court.", "I want to sit down and study on an ordinary Tuesday, even when the exam is weeks away.", "My family\u2019s experiences with health made me curious about medicine. I want to give myself a chance to find out if it fits.", "I want to hear what an ordinary day in medicine looks like, including the parts I wouldn\u2019t see in class.", "Three plates on each side. I want a photo from the day I finally get that rep.", "I want a few meals I actually like making, even on a busy week.", "I want the energy to say yes when someone asks if I\u2019m up for a hike.", "I already have this photo with a friend in the mountains. In 2027, I want to take another one in Norway.", "Pick a trail with a view of the fjords and make the trip happen.", "I want a song that takes me right back to the crowd.", "Even when school gets busy, I want to know what\u2019s happening at home.", "I want to be the person who gets the plan out of the group chat. And when I like someone, I want to ask them out.", "When I picture going back to Shanghai, I see the skyline first. Then I think about everyone I want to sit down with for dinner.", "I\u2019d like to spend less on things I forget about and save more for trips I\u2019ll remember.", "I want to earn enough from something I build to help pay for my next trip."]
 const group=i=>[0,0,0,1,1,1,1,2,2,2,3,3,3,4,4,4,5,5][i]
 let original={name:'Eric Ji',items:photos.map((r,i)=>({title:titles[i],tasks:steps[i].split('|'),done:[],color:i===0||!!memories[i],pic:memories[i],note:reflections[i]})),pins:[]},b=original,db,all=[],z=1,x=0,y=0,drag,timer,imgs={},snap=[],sound=false
 const own=()=>b!==original&&b!==linked, req=indexedDB.open('still2027',1)
 req.onupgradeneeded=()=>req.result.createObjectStore('boards',{keyPath:'id'})
-req.onsuccess=()=>{db=req.result;let r=db.transaction('boards').objectStore('boards').getAll();r.onsuccess=()=>all=r.result}
-function save(){if(!own())return;if(!db)return say('Storage unavailable. Export before leaving.');let t=db.transaction('boards','readwrite');t.objectStore('boards').put(b);t.onabort=()=>say('Storage full. Export before leaving.')}
+let localReady;const loaded=new Promise(resolve=>localReady=resolve);req.onerror=()=>localReady();req.onsuccess=()=>{db=req.result;let r=db.transaction('boards').objectStore('boards').getAll();r.onerror=()=>localReady();r.onsuccess=()=>{all=r.result.map(refreshDefaults);localReady()}}
+function save(synced=false){if(!own())return;if(synced!==true)b.synced=false;if(!db)return say('Storage unavailable. Export before leaving.');let t=db.transaction('boards','readwrite');t.objectStore('boards').put(b);t.onabort=()=>say('Storage full. Export before leaving.')}
 function say(s){clearTimeout(timer);tip.innerHTML='<span>'+esc(s)+'</span>';timer=setTimeout(()=>tip.innerHTML='',3600)}
+const sports=new Image();sports.src='data:image/webp;base64,{{sports.webp}}'
 const scenes=new Image()
 scenes.src='data:image/webp;base64,{{scenes.webp}}'
 const cells={0:0,2:1,14:2,17:3,1:4,3:5,7:6,10:7,13:8}
 function template(i){
+ if(i<3)return [sports,[0,2,1][i]*724+12,12,700,700]
  if(!(i in cells))return [base,...photos[i]]
  const n=cells[i],w=scenes.width/3,h=scenes.height/3
  return [scenes,n%3*w+12,Math.floor(n/3)*h+12,w-24,h-24]
@@ -68,13 +70,15 @@ function drawBacking(){
   const shape=new Path2D(path)
   g.save();g.shadowColor='#30160062';g.shadowBlur=6;g.shadowOffsetY=4;g.fillStyle='#b69169';g.fill(shape);g.restore()
   g.save();g.clip(shape);g.drawImage(base,0,0)
-  // Keep the paper continuous behind the independently moving tennis print.
   if(path.startsWith('M393 94')){
-   g.drawImage(base,394,245,24,28,393,285,24,28)
-   g.drawImage(base,457,251,28,28,417,285,24,28)
-   g.drawImage(base,441,294,39,11,433,291,11,19)
-   g.strokeStyle='#5b473c88';g.lineWidth=.8;g.beginPath();g.moveTo(426,288);g.lineTo(441,288);g.stroke()
-   g.strokeStyle='#473630';g.lineWidth=1.25;g.beginPath();g.moveTo(421.5,284.5);g.lineTo(421,287);g.lineTo(427,287);g.lineTo(427.5,284.5);g.stroke()
+   g.fillStyle='#f5e7d0';g.fillRect(390,96,161,218)
+   g.strokeStyle='#494239';g.lineWidth=2.3;g.lineCap='round'
+   g.stroke(new Path2D('M470 184L452 227L489 231L495 274L508 275M452 227L439 258L408 238L402 246M470 184L493 209L516 183M470 184L436 192L422 219M469 185L476 176'))
+   g.stroke(new Path2D('M486 167A10 10 0 1 1 466 167A10 10 0 1 1 486 167'))
+   for(const [x,y] of [[470,184],[452,227],[489,231],[495,274],[439,258],[493,209],[436,192]]){
+    g.beginPath();g.arc(x,y,3,0,7);g.fill();g.stroke()
+   }
+   g.strokeStyle='#a04a33';g.lineWidth=1;g.stroke(new Path2D('M469 228Q470 220 460 212M477 230Q477 243 490 244M405 282H530'))
   }
   g.restore()
  }
@@ -323,10 +327,62 @@ function drawWords(){
  }
  if(b.strength)label(1169,324,161,57,b.strength,22,'Caveat,Georgia')
  if(b.money)label(1148,528,255,151,b.money,33,'Caveat,Georgia')
- if(b.sketch)label(397,100,146,49,b.sketch,17,'Caveat,Georgia')
+ label(397,100,146,49,b.sketch||'Sports\nBiomechanics',19,'Caveat,Georgia')
  if(b!==original)label(685,890,289,25,titleOf()+' · 2027 · '+b.name,15,'Georgia','#e7bd76')
 }
-const fields=[['heading','Board title','Still Developing'],['name','Your name','Eric Ji'],['motto','Center sticky note','Do What Excites'],['strength','Gym note','Bench 315 lb'],['money','Money note','Spend less,\nearn more'],['sketch','Sketch heading','Tennis Serve\nBiomechanics']]
+const fields=[['heading','Board title','Still Developing'],['name','Your name','Eric Ji'],['motto','Center sticky note','Do What Excites'],['strength','Gym note','Bench 315 lb'],['money','Money note','Spend less,\nearn more'],['sketch','Sketch heading','Sports\nBiomechanics']]
+function refreshDefaults(board){
+ const old=[
+ ['Club tennis gave me friends at Purdue. Now I want to bring our app to the courts and see if it helps someone fix their serve.','Ask teammates what they want to fix','Test a serve on court'],
+ ['My friends and I want to launch our biomechanics app in 2027. I want a player to see what to change before their next rep.','Build the first prototype','Test with players']
+ ]
+ old.forEach(([note,...tasks],i)=>{
+  const t=board.items[i];if(!t)return
+  if(t.note===note)t.note=reflections[i]
+  tasks.forEach((v,j)=>{if(t.tasks[j]===v)t.tasks[j]=steps[i].split('|')[j]})
+ })
+ if(board.items[2]?.title==='Work with tennis pros')board.items[2].title=titles[2]
+ if(board.sketch==='Tennis Serve\nBiomechanics')board.sketch=''
+ return board
+}
+let currentRevision=null
+async function restoreBoard(){
+ let local=all.find(a=>a.primary)||all.find(a=>a.personalDraft)
+ if(local)b=local
+ if(!hosted)return
+ try{
+  const cloud=await api('latest')
+  currentRevision=cloud.revision
+  if(!cloud.revision||b===linked||b!==(local||original))return
+  if(local?.revision===cloud.revision)return
+  if(local&&!local.synced){say('Local edits kept. See Edit for your last saved board.');return}
+  openCloudBoard(cloud)
+ }catch{}
+}
+function openCloudBoard(cloud){
+ const copy=cleanBoard(cloud)
+ copy.revision=currentRevision=cloud.revision
+ copy.synced=true;copy.primary=true;copy.personalDraft=true
+ for(const a of all)if(a.primary||a.personalDraft){a.primary=a.personalDraft=false;db?.transaction('boards','readwrite').objectStore('boards').put(a)}
+ all.push(copy);b=copy;save(true);paint();overview()
+}
+async function saveBoard(){
+ const btn=$('saveBoard'),status=$('saveStatus'),target=b
+ if(!own())return
+ btn.disabled=true;status.textContent='Saving…'
+ try{
+  if(!hosted){backup();status.textContent='Backup downloaded. Import it on the private site to sync.';return}
+  const before=JSON.stringify(target)
+  const {revision,savedAt}=await api('latest','POST',{...target,revision:target.revision||null})
+  currentRevision=revision
+  const clean=JSON.stringify(target)===before
+  target.revision=revision;target.synced=clean;target.primary=true
+  for(const a of all)if(a!==target&&a.primary){a.primary=false;db?.transaction('boards','readwrite').objectStore('boards').put(a)}
+  db?.transaction('boards','readwrite').objectStore('boards').put(target)
+  status.textContent=clean?'Saved privately at '+new Date(savedAt).toLocaleTimeString():'You made more edits. Save again to include them.'
+ }catch(e){status.textContent=e.message}finally{btn.disabled=false}
+}
+
 function boardEditor(){
  if(b===linked)return
  if(!own()){
@@ -335,9 +391,12 @@ function boardEditor(){
   b=draft;save();paint()
  }
  toggleArrange(false)
- show('Edit board','<small>PRIVATE COPY · THIS BROWSER</small><p>Edit a photo and its text, or change the words on the board.</p><button id=words class=dark>Board text & headings</button><button onclick="playOrigin()">Opening portrait</button><button onclick="backup()">Save backup</button>'+
+ show('Edit board','<small>PRIVATE EDITOR</small><p id=saveStatus aria-live=polite>Edits stay in this browser. Save board to sync privately and make your text available to ChatGPT for future updates.</p><button class=dark id=saveBoard>Save board</button><button id=loadLatest>Open last save</button><hr><button id=words class=dark>Board text & headings</button><button onclick="playOrigin()">Opening portrait</button><button onclick="backup()">Save backup</button>'+
  topics.map((name,j)=>'<h3>'+esc(name)+'</h3>'+b.items.map((t,i)=>group(i)===j?'<button class=editRow onclick="edit('+i+',true)"><img alt="" src="'+(framed(t?.pic)||src(i))+'"><span>'+esc(t?.title||'Add goal')+'</span>›</button>':'').join('')).join(''))
  $('words').onclick=editWords
+ $('saveBoard').onclick=saveBoard
+ $('loadLatest').hidden=!hosted
+ $('loadLatest').onclick=async()=>{try{const data=await api('latest');if(!data.revision){$('saveStatus').textContent='No board saved yet.';return}openCloudBoard(data);d.close()}catch(e){$('saveStatus').textContent=e.message}}
 }
 function editWords(){
  show('Board text',fields.map(([key,name,fallback],i)=>'<label class=inline>'+name+(i<2?'<input maxlength=32 id=w'+i+' value="'+esc(b[key]||fallback)+'">':'<textarea rows=2 maxlength=55 id=w'+i+'>'+esc(b[key]||fallback)+'</textarea>')+'</label>').join('')+'<h3>Section headings</h3>'+topics.map((v,i)=>'<label class=inline>'+esc(defaultTopics[i])+'<input maxlength=18 id=topic'+i+' value="'+esc(v)+'"></label>').join('')+'<button class=dark id=saveWords>Save text</button><button onclick="boardEditor()">Cancel</button>')
@@ -680,7 +739,7 @@ function cleanBoard(raw){
  }
  for(const [k] of fields)if(k!=='name')result[k]=pick(raw[k],60)
  result.labels=defaultTopics.map((v,i)=>pick(raw.labels?.[i],18)||v)
- return result
+ return refreshDefaults(result)
 }
 function loadBackup(){
  const input=document.createElement('input');input.type='file';input.accept='.json'
@@ -688,7 +747,7 @@ function loadBackup(){
 }
 async function api(path,method='GET',value){
  const r=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json','X-Board':'2027'},body:value?JSON.stringify(value):undefined})
- if(!r.ok)throw Error(r.status===401?'Sign in to use cloud storage.':r.status===404?'No saved copy found.':r.status===413?'This board is over 20 MB. Save an editable backup.':'Cloud storage is unavailable. Your local copy is still here.')
+ if(!r.ok)throw Error(r.status===409?'Newer edits are saved. Open last save before making more changes. Your local copy is under Boards.':r.status===401?'Sign in to use cloud storage.':r.status===404?'No saved copy found.':r.status===413?'This board is over 20 MB. Save an editable backup.':'Cloud storage is unavailable. Your local copy is still here.')
  return r.json()
 }
 async function cloudMenu(){
@@ -852,8 +911,8 @@ async function contact(rows,page){
 $('trayBtn').onclick=()=>tray()
 
 const readyPhotos=Object.values(memories).map(url=>{const im=imgs[url]=new Image();im.src=url;return im.decode()})
-Promise.all([base.decode(),scenes.decode(),sheet.decode(),second.decode(),logo.decode(),document.fonts.load('500 30px Caveat'),...readyPhotos]).then(async()=>{
+Promise.all([loaded,base.decode(),sports.decode(),scenes.decode(),sheet.decode(),second.decode(),logo.decode(),document.fonts.load('500 30px Caveat'),...readyPhotos]).then(async()=>{
  wall.style.transition='none';paint();overview();wall.getBoundingClientRect();wall.style.transition=''
 
- if(!(await openLink())&&!d.open)playOrigin()
+ if(!(await openLink())&&!d.open){await restoreBoard();paint();if(!d.open)playOrigin()}
 })
