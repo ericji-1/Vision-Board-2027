@@ -5,7 +5,8 @@ const base=new Image;base.src='data:image/jpeg;base64,'+`
 const $=id=>document.getElementById(id),ctx=c.getContext('2d'),W=1672,H=941,esc=s=>String(s??'').replace(/[&<>"']/g,a=>'&#'+a.charCodeAt()+';')
 const topics=['Build','Become','Strength','Explore','Connect','Independence'],areas=[[75,40,490,370],[595,40,500,350],[1110,45,505,355],[55,450,490,410],[555,505,580,365],[1170,450,450,385]]
 const photos=[[109,109,260,154],[135,285,121,94],[305,299,124,84],[626,106,236,187],[657,318,147,53],[912,88,139,124],[878,235,126,102],[1157,110,282,194],[1484,117,110,112],[1455,265,126,105],[96,525,264,189],[411,518,110,115],[376,666,111,72],[586,571,261,157],[875,560,212,165],[610,749,211,88],[1139,701,116,80],[1269,713,114,82]]
-const pins=[[461,316,69,66],[546,392,103,65],[1008,259,78,82],[1352,330,97,60],[976,386,76,61],[1079,429,59,56],[845,752,92,82],[1181,792,79,72]]
+const pins=[[462,310,66,88],[548,408,76,76],[1016,271,71,71],[1353,327,79,79],[974,394,83,80],[1064,435,106,49],[840,746,49,106],[1189,786,58,87]]
+const collection=pins.concat([[0,0,80,80],[0,0,92,90],[0,0,109,91],[0,0,120,56],[0,0,45,90],[0,0,110,77],[0,0,84,91],[0,0,108,57],[0,0,80,80]])
 const titles=['Launch our app','Ship the first build','Work with tennis pros','Statistics at Purdue','Study consistently','Explore premed','Learn about medicine','Bench 315 lb','Build healthier habits','Train consistently','Back to the mountains','Hike the Norwegian fjords','See a new concert','Make time for family','Make friends and go on dates','Dinner in Shanghai','Spend less','Earn more']
 const steps=['Ask teammates what they want to fix|Test a serve on court|Collect feedback','Build the first prototype|Test with players|Launch the app','Show a coach|Arrange a pro trial|Agree on a partnership','Choose a tennis question|Analyze the data|Share my findings','Block study time|Keep it for a month','Meet a premed advisor|Map out prerequisites','Talk to a physician|Reflect on the experience','Log my baseline|Reach 275|Reach 315','Plan meals|Cook consistently','Schedule sessions|Review my training log','Choose a friend to travel with|Set dates|Take the photo','Choose a route|Book the trip|Reach the viewpoint','Find a show|Go with friends','Call home|Plan a weekend together','Invite a teammate to hit|Organize a weekend trip|Ask someone on a date','Call family in Shanghai|Book the trip|Share a meal','Review expenses|Set a budget','Choose an income project|Earn my first dollar']
 const memories={"3": "data:image/webp;base64,{{bell-tower.webp}}", "7": "data:image/webp;base64,{{bench.webp}}", "10": "data:image/webp;base64,{{mountains.webp}}", "13": "data:image/webp;base64,{{family.webp}}", "15": "data:image/webp;base64,{{shanghai.webp}}"}
@@ -82,19 +83,69 @@ function drawBacking(){
  ])detail(path)
  ctx.drawImage(backing,0,0)
 }
-const pinCuts=[
- 'M462 372L488 347Q480 319 508 321Q537 324 515 349Q505 357 493 353L468 379Z',
- 'M552 447L589 405L598 411L605 402L643 448Z',
- 'M1017 273L1032 267L1043 269Q1049 255 1055 269L1063 267L1081 273L1074 281L1060 288L1063 299L1053 334H1045L1035 303L1039 288L1025 282Z',
- 'M1352 353L1360 348L1361 342L1374 339L1379 350L1401 345L1399 337L1414 334L1419 343L1427 346L1427 355L1419 358L1418 368L1406 371L1403 358L1380 361L1382 372L1368 376L1363 368L1355 367Z',
- 'M987 437L1002 401L1010 412L1019 391L1041 436L1027 435L1026 442L1010 436L1005 444H998L996 437Z',
- 'M1102 435Q1113 430 1115 445Q1137 447 1120 461Q1125 482 1102 473Q1082 485 1086 463Q1070 444 1094 445Z',
- 'M851 824L852 804L862 805L864 798L873 807L884 802L889 786L896 756L903 787L902 802L911 801L913 809L923 806L928 823Z',
- 'M1226 803L1231 805L1231 811A23 23 0 1 1 1221 811L1221 805Z'
-]
-function renderPin(g,i,a,h){
- g.save();g.translate(-a,-h);g.clip(new Path2D(pinCuts[i]));g.drawImage(base,0,0);g.restore()
+const sheet=new Image(),logo=new Image(),second=new Image()
+sheet.src='data:image/webp;base64,{{pins.webp}}'
+logo.src='data:image/png;base64,{{usta.png}}'
+second.src='data:image/webp;base64,{{more.webp}}'
+function medal(g,usta){
+ g.translate(200,200)
+ const metal=g.createLinearGradient(-165,-98,158,132)
+ ;['#736858','#fffef1','#958879','#fff','#55504d','#e8dfca','#7d7873','#fff9ed'].forEach((v,i)=>metal.addColorStop(i/7,v))
+ function disk(r,c){g.beginPath();g.arc(0,0,r,0,7);g.fillStyle=c;g.fill()}
+ function label(s,y,size,color,weight=700){
+  g.fillStyle=color;g.font=weight+' '+size+'px Arial';g.textAlign='center';g.fillText(s,0,y)
+ }
+ function arc(s,r,span,sz,bottom=false){
+  for(let i=0;i<s.length;i++){
+   g.save();g.rotate((bottom?-1:1)*span*(i/(s.length-1)-.5));label(s[i],bottom?r:-r,sz,usta?'#eee8de':metal);g.restore()
+  }
+ }
+ disk(199,'#312820');disk(197,metal);disk(192,usta?'#080d18':'#061c57')
+ if(usta){
+  disk(148,metal);disk(144,'#f3e7d3')
+  arc('SPORTSMANSHIP',155,2.58,35);arc('AWARD',184,.88,38,true)
+  g.save();g.globalCompositeOperation='multiply';g.drawImage(logo,-178,-73,321,124.4);g.restore();label('find yourself in the game',-4,15,'#0f2028')
+  g.save();g.transform(1.32,0,-.09,1,9,0);label('MIDWEST',96,25,'#101624');g.restore()
+ }else{
+  disk(147,metal);disk(135,'#071b48')
+  for(let n=0;n<8;n++){
+   g.rotate(Math.PI/4);g.fillStyle=metal;g.fill(new Path2D('M-24 -94L0 -183L24 -94Z'));g.fillStyle='#111c39a6';g.fill(new Path2D('M0 -95V-180L21 -94Z'))
+  }
+  disk(111,metal);disk(107,'#59b2e0');disk(100,'#081c50')
+  arc('STUDENT',73,1.64,19);arc('AMBASSADORS',91,2.18,17,true)
+  g.textAlign='center';g.fillStyle='#fffbe8';g.font='900 69px Georgia,serif';g.strokeStyle=metal;g.lineWidth=3;g.strokeText('HHS',0,24,163);g.fillText('HHS',0,24,163)
+ }
+ const shine=g.createLinearGradient(-50,-195,50,195)
+ ;['#ffffff45','#fff0','#0001','#fff2','#fff0','#0003'].forEach((v,i)=>shine.addColorStop(i/5,v));disk(195,shine)
 }
+function journey(g){
+ const rim=g.createLinearGradient(0,0,400,400)
+ ;['#45382c','#fffde8','#8e8277','#fff','#3e3529'].forEach((c,i)=>rim.addColorStop(i/4,c))
+ function box(r,c){g.beginPath();g.roundRect(r,r,400-2*r,400-2*r,26);g.fillStyle=c;g.fill()}
+ box(1,rim);box(9,'#122431');box(15,'#fffcf0')
+ g.beginPath();g.roundRect(29,29,342,267,15);g.fillStyle='#a0d0ea';g.fill();g.save();g.clip()
+ g.fillStyle='#579756';g.fillRect(20,195,360,109)
+ g.fillStyle='#979e93';g.fill(new Path2D('M185 197H214L302 300H101Z'))
+ g.fillStyle='#61462d';g.fillRect(303,138,12,118)
+ for(let j=0;j<44;j++){g.beginPath();g.fillStyle=j<24?'#245031':'#ef9960';g.arc(310+Math.sin(j*7)*48,156+Math.cos(j*5)*46,j<24?29:9,0,7);g.fill()}
+ g.fillStyle='#205483';g.fillRect(112,155,148,64);g.restore()
+ g.textAlign='center';g.fillStyle='#fff';g.font='bold 24px serif';g.fillText('2025',186,181);g.fillText('DECA',186,206)
+ g.fillStyle='#132836';g.font='21px monospace';g.fillText('TX → ATL',114,324);g.font='bold 30px monospace';g.fillText('JOURNEY TO ICDC',200,364)
+}
+function renderPin(g,i){
+ const {width:w,height:h}=g.canvas
+ g.save();g.setTransform(w/400,0,0,h/400,0,0)
+ if(i===16)journey(g);else if(i===2||i===3)medal(g,i===3)
+ else{
+  const [x,y,a,l]=cuts[i],k=Math.min(w/a,h/l)
+  g.setTransform(k,0,0,k,(w-a*k)/2,(h-l*k)/2)
+  g.imageSmoothingQuality='high';g.drawImage(i>=8||i===4?second:sheet,x,y,a,l,0,0,a,l)
+  if(i===14){g.fillStyle="#071b49";g.fillRect(133,321,114,34);g.fillStyle="#fff8ec";g.font="bold 27px Georgia";g.textAlign="center";g.fillText("2 0 2 6",190,348)}
+ }
+ g.restore()
+}
+const cuts=[[473,408,310,401],[438,24,383,379],null,null,[12,438,379,375],[3,529,417,191],[950,405,190,402],[460,812,283,426],[23,35,391,397],[434,30,385,404],[820,48,433,369],[410,504,481,279],[949,436,228,401],[18,820,354,400],[372,827,345,385],[721,884,531,304]]
+
 function progress(t){return t.done.filter(Boolean).length/t.tasks.length}
 const pieces=[],angles=[-3.6,-4,1,-1.4,-1,1,-4,-1,2,0,-4,3,5,-2,0,-1,-1,0]
 const frames=[[92,96,291,214],[119,270,153,124],[291,285,149,115],[608,95,282,216],[622,299,188,85],[896,73,164,153],[868,222,146,133],[1146,99,305,223],[1475,105,131,140],[1443,250,148,131],[81,504,317,231],[398,503,137,144],[365,649,136,105],[576,556,290,197],[865,545,231,194],[600,734,231,112],[1129,690,141,103],[1259,701,132,104]]
@@ -102,7 +153,7 @@ function layer(r,kind,i){
  const [a,h,w,l]=r,el=document.createElement('div'),surface=document.createElement('canvas')
  el.className='piece '+kind;el.tabIndex=0;el.setAttribute('role','button')
  el.style.cssText='left:'+a+'px;top:'+h+'px;width:'+w+'px;height:'+l+'px;--tilt:'+(angles[i]||0)+'deg;--ink:'+([0,3,7,10,13].includes(i)?'#bc2915':'#edd3a7')
- el.dataset.slot=pieces.length;el.append(surface);wall.append(el);surface.width=w;surface.height=l
+ el.dataset.slot=pieces.length;el.append(surface);wall.append(el);surface.width=w*(kind==='pin'?4:1);surface.height=l*(kind==='pin'?4:1)
  el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();kind==='photo'?card(i):pin(i)}}
  pieces.push({el,surface,r,angle:kind==='photo'?angles[i]:0})
  if(kind==='pin')el.style.setProperty('--tilt','0deg')
@@ -124,7 +175,7 @@ function light(){
  wall.style.setProperty('--sun',hr<6||hr>=20?'linear-gradient(115deg,#ffb74310,transparent 40%,#20132632)':hr>=16?'linear-gradient(126deg,#ffd38024 2%,transparent 57%,#62331720)':'linear-gradient(125deg,#fffcec11,transparent 58%,#4322020d)')
 }
 setInterval(light,60000)
-const pinNames=['Racket','Mountains','Medicine','Barbell','Forest','Flower','Shanghai','Compass']
+const pinNames=['Pozza di Fassa','Grindelwald First','HHS Student Ambassadors','USTA Midwest Sportsmanship Award','Dolomiti','Puerto Rico','I ♥ SH','Ohio DECA 2025','Yonex USA','Indiana ICDC 2025','Pennsylvania DECA','Colorado DECA','Ohio DECA','75 years','DECA rocket','Jersey Mike’s','Journey to ICDC']
 const written={
  4:['Study every week'],5:['Explore','premed'],6:['Talk to a','physician'],8:['Cook more','at home'],9:['Stick to my','gym split'],11:['Hike the','fjords'],12:['See a new','concert'],14:['Make new friends','Go on a date'],16:['Spend less','Save for trips'],17:['Earn more','from my projects']
 }
@@ -167,10 +218,10 @@ function updatePlacement(i){
 function renderExtras(){
  extraPieces.forEach(p=>p.el.remove());extraPieces=[]
  for(const [j,index] of (b.decor||[]).entries()){
-  const i=j+26,originalPin=pieces[18+index]
+  const i=j+26,originalPin=collection[index]
   const el=document.createElement('div'),surface=document.createElement('canvas')
-  surface.width=originalPin.surface.width;surface.height=originalPin.surface.height
-  const g=surface.getContext('2d');renderPin(g,index,...pins[index].slice(0,2))
+  surface.width=originalPin[2]*4;surface.height=originalPin[3]*4
+  const g=surface.getContext('2d');renderPin(g,index,)
   el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();own()&&arranging?pinPalette(i):pin(index)}};el.className='piece extra';el.dataset.slot=i;el.append(surface);el.setAttribute('aria-label',pinNames[index]+' pin')
   wall.append(el);extraPieces.push({el,surface})
  }
@@ -210,7 +261,7 @@ function adjust(a,k){
  remember();(b.layout??={})[chosen]=limit([u+(1-k)*w/2,v+(1-k)*h/2,w*k,h*k,r+a]);updatePlacement(chosen);toolbar();save()
 }
 function pinPalette(replace){
- show('Pin collection','<p>Choose an enamel pin to place on the board.</p><div class=palette>'+pins.map((r,i)=>{
+ show('Pin collection','<p>Choose an enamel pin to place on the board.</p><div class=palette>'+collection.map((r,i)=>{
  const t=document.createElement('canvas');t.width=r[2];t.height=r[3];renderPin(t.getContext('2d'),i,r[0],r[1]);return '<button data-pin="'+i+'"><img alt="'+pinNames[i]+'" src="'+t.toDataURL()+'"></button>'
  }).join('')+'</div>')
  content.querySelectorAll('[data-pin]').forEach(button=>button.onclick=()=>{
@@ -219,7 +270,7 @@ function pinPalette(replace){
   else{
    if(b.decor.length>=40)return alert('Your board already has 40 extra pins.')
    chosen=26+b.decor.length;b.decor.push(i)
-   const w=pins[i][2],h=pins[i][3]
+   const w=collection[i][2],h=collection[i][3]
    ;(b.layout??={})[chosen]=limit([(stage.clientWidth/2-x)/z-w/2,(stage.clientHeight/2-y)/z-h/2,w,h,0])
   }
   d.close();paint();save();toolbar()
@@ -310,7 +361,7 @@ function paint(){
  pins.forEach((r,i)=>{
  const [a,h,w,l]=r,{el,surface}=pieces[18+i],g=surface.getContext('2d')
 
- el.setAttribute('aria-label',pinNames[i]+' pin');g.clearRect(0,0,w,l)
+ g.setTransform(4,0,0,4,0,0);el.setAttribute('aria-label',pinNames[i]+' pin');g.clearRect(0,0,w,l)
  if(b.pins[i]){let im=image(b.pins[i]);if(im.width){let k=Math.min(w/im.width,l/im.height);g.drawImage(im,(w-im.width*k)/2,(l-im.height*k)/2,im.width*k,im.height*k)}}
  else if(!b.empty)renderPin(g,i,a,h)
  else{g.fillStyle='white';g.font='22px Georgia';g.fillText('◇',w/2-7,l/2)}
@@ -382,7 +433,7 @@ stage.onpointerup=e=>{
 function show(title,html){if(opening.length)endIntro();liftPhoto(null);resetLift();content.innerHTML='<h2>'+esc(title)+'</h2><br>'+html;if(!d.open)d.showModal();content.scrollTop=0;if(sound){paper()}}
 $('close').onclick=()=>d.close()
 function upload(fn,refresh=true){let f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{try{let im=await createImageBitmap(f.files[0]),s=Math.min(1,1200/Math.max(im.width,im.height)),t=document.createElement('canvas');t.width=im.width*s;t.height=im.height*s;t.getContext('2d').drawImage(im,0,0,t.width,t.height);fn(t.toDataURL('image/webp',.91));if(refresh){save();paint()}}catch{alert('Try a JPEG or PNG image.')}};f.click()}
-function pin(i){show(pinNames[i]+' pin',own()?'<button id=replacePin>Replace pin</button><button id=restore>Reset pin</button><p>Transparent PNGs work best.</p>':'<img alt="Decorative enamel pin" style="height:112px;width:auto" src="'+pieces[18+i].surface.toDataURL()+'">');if(own()){$('replacePin').onclick=()=>upload(u=>{b.pins[i]=u;d.close()});$('restore').onclick=()=>{b.pins[i]=null;save();paint();d.close()}}}
+function pin(i){if(i>=8){const t=document.createElement("canvas");t.width=collection[i][2]*4;t.height=collection[i][3]*4;renderPin(t.getContext("2d"),i);return show(pinNames[i],'<img style="max-height:220px;object-fit:contain" src="'+t.toDataURL()+'">')}show(pinNames[i]+' pin',own()?'<button id=replacePin>Replace pin</button><button id=restore>Reset pin</button><p>Transparent PNGs work best.</p>':'<img alt="Decorative enamel pin" style="height:196px;width:auto;max-width:100%;object-fit:contain;border:none;box-shadow:none" src="'+pieces[18+i].surface.toDataURL()+'">');if(own()){$('replacePin').onclick=()=>upload(u=>{b.pins[i]=u;d.close()});$('restore').onclick=()=>{b.pins[i]=null;save();paint();d.close()}}}
 function resetLift(){
  d.classList.remove('lift')
  d.getAnimations().filter(a=>a.id==='photo').forEach(a=>a.cancel())
@@ -573,7 +624,7 @@ function cleanBoard(raw){
   const tasks=t.tasks.slice(0,80).map(s=>pick(s,340))
   return {title:pick(t.title,180),tasks,done:tasks.map((_,j)=>!!t.done?.[j]),note:pick(t.note),reflection:pick(t.reflection),color:!!t.color,paper:!!t.paper,pic:data(t.pic),memory:data(t.memory),date:pick(t.date,40)}
  }),pins:pins.map((_,i)=>data(raw.pins?.[i])),decor:[],layout:{},hide:{}}
- if(Array.isArray(raw.decor))result.decor=raw.decor.filter(v=>Number.isInteger(v)&&v>=0&&v<8).slice(0,40)
+ if(Array.isArray(raw.decor))result.decor=raw.decor.filter(v=>Number.isInteger(v)&&v>=0&&v<collection.length).slice(0,40)
  for(let i=0;i<26+result.decor.length;i++){
   const q=raw.layout?.[i]
   if(Array.isArray(q)&&q.length===5&&q.every(Number.isFinite)&&q[2]>0&&q[2]<=600&&q[3]>0&&q[3]<=600)result.layout[i]=limit(q)
@@ -647,16 +698,16 @@ function playOrigin(){
  cover.innerHTML='<div class="print"><button id="physical" aria-label="Add portrait"></button><div id="portraitTools"></div></div><div class="originText"><small>'+esc(b.name.toUpperCase())+' &nbsp; / &nbsp; 2027</small><h2>'+esc(titleOf())+'</h2><p>I collect pins from places I’ve been.<br>This year, I’m making room for places I want to go.</p><button class="dark" id="enterYear">Explore 2027</button></div>'
  stage.insertBefore(cover,skip);wall.inert=true
  const frame=$('physical'),tools=$('portraitTools'),storageKey='sd:portrait-v1'
- let portrait=''
- try{portrait=localStorage.getItem(storageKey)||''}catch{}
+ const defaultPortrait='data:image/webp;base64,{{portrait.webp}}';let portrait=defaultPortrait
+ try{portrait=localStorage.getItem(storageKey)??defaultPortrait}catch{}
  function drawPortrait(){
   frame.replaceChildren();tools.replaceChildren()
   frame.setAttribute('aria-label',portrait?'Change portrait':'Add portrait')
   if(portrait){
-   const im=new Image();im.src=portrait;im.alt='Opening portrait';frame.append(im)
+   const im=new Image();im.src=portrait;if(portrait===defaultPortrait)im.style.cssText='object-fit:cover;object-position:50% 23%';im.alt='Opening portrait';frame.append(im)
    const change=document.createElement('button'),remove=document.createElement('button')
    change.textContent='Change';change.onclick=()=>frame.click()
-   remove.textContent='Remove';remove.onclick=()=>{try{localStorage.removeItem(storageKey)}catch{}portrait='';drawPortrait()}
+   remove.textContent='Remove';remove.onclick=()=>{try{localStorage.setItem(storageKey,'')}catch{}portrait='';drawPortrait()}
    tools.append(change,remove)
   }else{frame.innerHTML='<div class="initial">'+esc(b.name.split(/\s+/).slice(0,2).map(a=>a[0]).join('').toUpperCase())+'<span>'+esc(motto().toUpperCase())+'</span></div>';tools.textContent='Add portrait · this device'}
  }
@@ -678,7 +729,7 @@ function playOrigin(){
  $('enterYear').onclick=enter
  cover.onpointerdown=e=>e.stopPropagation()
  cover.onwheel=e=>{e.stopPropagation();e.preventDefault()}
- if(portrait&&!reduce)cover.delay=setTimeout(enter,4650)
+ if(portrait&&portrait!==defaultPortrait&&!reduce)cover.delay=setTimeout(enter,4650)
  opening=[{cancel:()=>clearTimeout(cover.delay)}]
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')endIntro()})
@@ -753,7 +804,7 @@ async function contact(rows,page){
 $('trayBtn').onclick=()=>tray()
 
 const readyPhotos=Object.values(memories).map(url=>{const im=imgs[url]=new Image();im.src=url;return im.decode()})
-Promise.all([base.decode(),document.fonts.load('500 30px Caveat'),...readyPhotos]).then(async()=>{
+Promise.all([base.decode(),sheet.decode(),second.decode(),logo.decode(),document.fonts.load('500 30px Caveat'),...readyPhotos]).then(async()=>{
  wall.style.transition='none';paint();overview();wall.getBoundingClientRect();wall.style.transition=''
 
  if(!(await openLink())&&!d.open)playOrigin()
