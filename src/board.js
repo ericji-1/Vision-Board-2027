@@ -18,7 +18,15 @@ req.onupgradeneeded=()=>req.result.createObjectStore('boards',{keyPath:'id'})
 req.onsuccess=()=>{db=req.result;let r=db.transaction('boards').objectStore('boards').getAll();r.onsuccess=()=>all=r.result}
 function save(){if(!own())return;if(!db)return say('Storage unavailable. Export before leaving.');let t=db.transaction('boards','readwrite');t.objectStore('boards').put(b);t.onabort=()=>say('Storage full. Export before leaving.')}
 function say(s){clearTimeout(timer);tip.innerHTML='<span>'+esc(s)+'</span>';timer=setTimeout(()=>tip.innerHTML='',3600)}
-const crops=[];function src(i){if(crops[i])return crops[i];let a=photos[i],t=document.createElement('canvas');t.width=a[2];t.height=a[3];t.getContext('2d').drawImage(base,...a,0,0,a[2],a[3]);return crops[i]=t.toDataURL()}
+const scenes=new Image()
+scenes.src='data:image/webp;base64,{{scenes.webp}}'
+const cells={0:0,2:1,14:2,17:3,1:4,3:5,7:6,10:7,13:8}
+function template(i){
+ if(!(i in cells))return [base,...photos[i]]
+ const n=cells[i],w=scenes.width/3,h=scenes.height/3
+ return [scenes,n%3*w+12,Math.floor(n/3)*h+12,w-24,h-24]
+}
+const crops=[];function src(i){if(crops[i])return crops[i];let a=photos[i],t=document.createElement('canvas');const args=template(i);t.width=a[2];t.height=a[3];const k=Math.max(t.width/args[3],t.height/args[4]),w=t.width/k,h=t.height/k;t.getContext("2d").drawImage(args[0],args[1]+(args[3]-w)/2,args[2]+(args[4]-h)/2,w,h,0,0,a[2],a[3]);return crops[i]=t.toDataURL()}
 function image(url){if(!imgs[url]){let im=imgs[url]=new Image;im.onload=()=>paint();im.src=url}return imgs[url]}
 // The fixed cork surface is built once in board coordinates.
 let backing
@@ -222,17 +230,17 @@ function renderExtras(){
   const el=document.createElement('div'),surface=document.createElement('canvas')
   surface.width=originalPin[2]*4;surface.height=originalPin[3]*4
   const g=surface.getContext('2d');renderPin(g,index,)
-  el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();own()&&arranging?pinPalette(i):pin(index)}};el.className='piece extra';el.dataset.slot=i;el.append(surface);el.setAttribute('aria-label',pinNames[index]+' pin')
+  el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();own()&&arranging?pinPalette(i):pin(index,i)}};el.className='piece extra';el.dataset.slot=i;el.append(surface);el.setAttribute('aria-label',pinNames[index]+' pin')
   wall.append(el);extraPieces.push({el,surface})
  }
  itemsOnWall().forEach((p,i)=>updatePlacement(i))
  $('arrange').hidden=!own()
 }
-function layoutState(){return JSON.stringify([b.layout||{},b.hide||{},b.decor||[]])}
+function layoutState(){return JSON.stringify([b.layout||{},b.hide||{},b.decor||[],b.pinNotes||{}])}
 function remember(){historyBack.push(layoutState());if(historyBack.length>60)historyBack.shift();historyForward=[]}
 function restoreLayout(from,to){
  if(!from.length)return
- to.push(layoutState());[b.layout,b.hide,b.decor]=JSON.parse(from.pop());chosen=-1;save();paint();toolbar()
+ to.push(layoutState());const [layout,hide,decor,notes]=JSON.parse(from.pop());for(const k in b.pinNotes)if(+k<26||(+k-26<decor.length&&decor[k-26]===b.decor?.[k-26]))notes[k]=b.pinNotes[k];Object.assign(b,{layout,hide,decor,pinNotes:notes});chosen=-1;save();paint();toolbar()
 }
 function toolbar(){
  const tools=$('tools');tools.hidden=!arranging
@@ -243,7 +251,7 @@ function toolbar(){
  $('undo').disabled=!historyBack.length;$('redo').disabled=!historyForward.length
  $('undo').onclick=()=>restoreLayout(historyBack,historyForward);$('redo').onclick=()=>restoreLayout(historyForward,historyBack)
  $('addPin').onclick=()=>pinPalette()
- $('resetLayout').onclick=()=>{remember();b.layout={};b.hide={};b.decor=[];chosen=-1;save();paint();toolbar()}
+ $('resetLayout').onclick=()=>{remember();b.layout={};b.hide={};b.decor=[];for(const key in b.pinNotes)if(+key>=26)delete b.pinNotes[key];chosen=-1;save();paint();toolbar()}
  if(chosen<0)return
  $('leftTurn').onclick=()=>adjust(-4,1);$('rightTurn').onclick=()=>adjust(4,1)
  $('smaller').onclick=()=>adjust(0,.9);$('bigger').onclick=()=>adjust(0,1.11)
@@ -328,7 +336,7 @@ function boardEditor(){
  }
  toggleArrange(false)
  show('Edit board','<small>PRIVATE COPY · THIS BROWSER</small><p>Edit a photo and its text, or change the words on the board.</p><button id=words class=dark>Board text & headings</button><button onclick="playOrigin()">Opening portrait</button><button onclick="backup()">Save backup</button>'+
- topics.map((name,j)=>'<h3>'+esc(name)+'</h3>'+b.items.map((t,i)=>group(i)===j?'<button class=editRow onclick="edit('+i+',true)"><img alt="" src="'+(t?.pic||src(i))+'"><span>'+esc(t?.title||'Add goal')+'</span>›</button>':'').join('')).join(''))
+ topics.map((name,j)=>'<h3>'+esc(name)+'</h3>'+b.items.map((t,i)=>group(i)===j?'<button class=editRow onclick="edit('+i+',true)"><img alt="" src="'+(framed(t?.pic)||src(i))+'"><span>'+esc(t?.title||'Add goal')+'</span>›</button>':'').join('')).join(''))
  $('words').onclick=editWords
 }
 function editWords(){
@@ -351,10 +359,10 @@ function paint(){
  if(!t){g.fillStyle='#8e7759';g.font='26px Georgia';g.fillText('+',w/2-8,l/2);return}
  if(!t.pic&&!actual(t)&&t.paper){goalPaper(g,w,l,i,t);if(completed(t))ink(g,w,l,t);return}
  g.save();g.filter=filmFilter(t)
- const view=actual(t)||t.pic;let im=view?image(view):base
- if(im.naturalWidth){let [u,v,iw,ih]=view?[0,0,im.width,im.height]:r
+ const view=actual(t)||framed(t.pic);const [fallback,...area]=template(i);let im=view?image(view):fallback
+ if(im.naturalWidth){let [u,v,iw,ih]=view?[0,0,im.width,im.height]:area
  let k=Math.max((w-12)/iw,(l-14)/ih),sw=(w-12)/k,sh=(l-14)/k
- g.drawImage(im,u+(iw-sw)/2,v+(ih-sh)*(t.pic===memories[i]&&t.pic?({0:.83,3:.31,4:.40,7:.40,9:.52,10:.60,12:.92,13:.5,14:.48,15:.52}[i]??.5):.5),sw,sh,6,6,w-12,l-14)}
+ g.drawImage(im,u+(iw-sw)/2,v+(ih-sh)*(t.pic===memories[i]&&t.pic?({0:.83,3:.31,4:.40,7:.5,9:.52,10:.60,12:.92,13:.5,14:.48,15:.52}[i]??.5):.5),sw,sh,6,6,w-12,l-14)}
  g.restore()
  if(completed(t))ink(g,w,l,t)
  })
@@ -423,7 +431,7 @@ stage.onpointerup=e=>{
  wall.classList.remove('moving');if(!drag)return
  let slot=drag[4],click=Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<8;drag=null;if(!click)return
  let rect=wall.getBoundingClientRect(),a=(e.clientX-rect.left)*W/rect.width,h=(e.clientY-rect.top)*H/rect.height,hit=([u,v,w,l])=>a>=u&&a<=u+w&&h>=v&&h<=v+l
- if(+slot>=26)return pin(b.decor[slot-26])
+ if(+slot>=26)return pin(b.decor[slot-26],+slot)
  if(slot===undefined&&hit([725,370,210,170]))return boards()
  if(slot!==undefined&&(z>.36||+slot>=18))return +slot<18?card(+slot):pin(slot-18)
  let g=areas.findIndex(hit)
@@ -433,7 +441,35 @@ stage.onpointerup=e=>{
 function show(title,html){if(opening.length)endIntro();liftPhoto(null);resetLift();content.innerHTML='<h2>'+esc(title)+'</h2><br>'+html;if(!d.open)d.showModal();content.scrollTop=0;if(sound){paper()}}
 $('close').onclick=()=>d.close()
 function upload(fn,refresh=true){let f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{try{let im=await createImageBitmap(f.files[0]),s=Math.min(1,1200/Math.max(im.width,im.height)),t=document.createElement('canvas');t.width=im.width*s;t.height=im.height*s;t.getContext('2d').drawImage(im,0,0,t.width,t.height);fn(t.toDataURL('image/webp',.91));if(refresh){save();paint()}}catch{alert('Try a JPEG or PNG image.')}};f.click()}
-function pin(i){if(i>=8){const t=document.createElement("canvas");t.width=collection[i][2]*4;t.height=collection[i][3]*4;renderPin(t.getContext("2d"),i);return show(pinNames[i],'<img style="max-height:220px;object-fit:contain" src="'+t.toDataURL()+'">')}show(pinNames[i]+' pin',own()?'<button id=replacePin>Replace pin</button><button id=restore>Reset pin</button><p>Transparent PNGs work best.</p>':'<img alt="Decorative enamel pin" style="height:196px;width:auto;max-width:100%;object-fit:contain;border:none;box-shadow:none" src="'+pieces[18+i].surface.toDataURL()+'">');if(own()){$('replacePin').onclick=()=>upload(u=>{b.pins[i]=u;d.close()});$('restore').onclick=()=>{b.pins[i]=null;save();paint();d.close()}}}
+function pin(i,slot=18+i){
+ const extra=slot>=26,readOnly=b===linked
+ const source=b===original?(all.find(a=>a.personalDraft)||b):b
+ const note=source.pinNotes?.[slot]||''
+ const preview=itemsOnWall()[slot].surface.toDataURL()
+ show(pinNames[i],'<img class="pinPreview" alt="'+esc(pinNames[i])+'" src="'+preview+'">'+
+ (readOnly?'<p class="pinStory">'+esc(note)+'</p>':
+ '<label for="pinNote">About this pin</label><textarea id="pinNote" rows="3" maxlength="240" placeholder="Where did you get it? What does it mean to you?"></textarea><div class="pinActions"><small id="noteCount"></small><button class="dark" id="savePin">Save description</button></div><p class="desc">Saved to your copy in this browser.</p>'+
+ (own()&&!extra?'<button id=replacePin>Replace pin</button><button id=restore>Reset pin</button>':'')))
+ if(readOnly)return
+ const field=$('pinNote')
+ field.value=note
+ field.oninput=()=>$('noteCount').textContent=field.value.length+' / 240'
+ field.oninput()
+ $('savePin').onclick=()=>{
+  if(!db)return say('Storage unavailable. Please try again.')
+  if(b===original){
+   b=all.find(a=>a.personalDraft)||cleanBoard(original)
+   if(!b.personalDraft){b.personalDraft=true;all.push(b)}
+  }
+  ;(b.pinNotes??={})[slot]=field.value.trim()
+  save();paint();d.close();say(field.value.trim()?'Pin description saved':'Description cleared')
+ }
+ if($('replacePin')){
+  $('replacePin').onclick=()=>upload(u=>{b.pins[i]=u;d.close()})
+  $('restore').onclick=()=>{b.pins[i]=null;save();paint();d.close()}
+ }
+}
+
 function resetLift(){
  d.classList.remove('lift')
  d.getAnimations().filter(a=>a.id==='photo').forEach(a=>a.cancel())
@@ -457,7 +493,19 @@ function reveal(i){
 }
 const completed=t=>t&&progress(t)===1
 const actual=t=>completed(t)&&t.memory
-const visibleImage=(t,i)=>actual(t)||t.pic||src(i)
+let gymFrame
+function framed(url){
+ if(url!==memories[7])return url
+ if(!gymFrame){
+  const im=image(url),t=document.createElement('canvas')
+  if(!im.naturalWidth)return url
+  t.width=im.width;t.height=Math.floor(im.height*.42)
+  t.getContext('2d').drawImage(im,0,-Math.floor(im.height*.327))
+  gymFrame=t.toDataURL('image/webp',.95)
+ }
+ return gymFrame
+}
+const visibleImage=(t,i)=>actual(t)||framed(t.pic)||src(i)
 const filmFilter=t=>t.color||completed(t)?'none':'saturate('+progress(t)+') sepia('+(.16*(1-progress(t)))+') contrast('+(.86+.14*progress(t))+')'
 const stampDate=t=>t.date||''
 function updateDate(t){
@@ -468,7 +516,7 @@ function ink(g,w,h,t){
  g.save();g.translate(11,h-25);g.rotate(-.048);g.fillStyle='#fff6e4ea';g.fillRect(0,0,102,19);g.lineWidth=1;g.strokeStyle=g.fillStyle='#983c23';g.strokeRect(1,1,100,17);g.font='bold 12px monospace';g.fillText('✓ '+stampDate(t),5,14,93);g.restore()
 }
 function compareHTML(t,i){
- return '<div class="pair"><figure><img alt="Original vision" src="'+(t.pic||src(i))+'"><figcaption>Vision</figcaption></figure><figure><img alt="Real memory" src="'+t.memory+'"><figcaption>Memory</figcaption></figure></div>'
+ return '<div class="pair"><figure><img alt="Original vision" src="'+(framed(t.pic)||src(i))+'"><figcaption>Vision</figcaption></figure><figure><img alt="Real memory" src="'+t.memory+'"><figcaption>Memory</figcaption></figure></div>'
 }
 function flashFilm(im){
  if(!im||matchMedia('(prefers-reduced-motion:reduce)').matches)return
@@ -515,7 +563,7 @@ function tick(i,j,v){
  if(!old&&completed(t)){flashFilm(im);if(sound)paper()}
 }
 
-function edit(i,fromEditor=false){if(!own())return;let t=b.items[i]||{tasks:[]},photo=t.pic;show('Edit photo & text','<img id=editPreview alt="Vision photo" src="'+(photo||src(i))+'"><button id=swap>Change image</button><button id=resetImage>Use template</button>'+'<label>Goal<input id=goal maxlength=65 value="'+esc(t.title)+'"></label><label>Milestones · one per line<textarea rows=4 id=tasks>'+esc(t.tasks.join('\n'))+'</textarea></label><label>Reflection<textarea id=note>'+esc(t.note)+'</textarea></label><p><input type=checkbox id=color '+(t.color?'checked':'')+'>Existing memory · full color</p><button class=dark id=commit>Save card</button>')
+function edit(i,fromEditor=false){if(!own())return;let t=b.items[i]||{tasks:[]},photo=t.pic;show('Edit photo & text','<img id=editPreview alt="Vision photo" src="'+(framed(photo)||src(i))+'"><button id=swap>Change image</button><button id=resetImage>Use template</button>'+'<label>Goal<input id=goal maxlength=65 value="'+esc(t.title)+'"></label><label>Milestones · one per line<textarea rows=4 id=tasks>'+esc(t.tasks.join('\n'))+'</textarea></label><label>Reflection<textarea id=note>'+esc(t.note)+'</textarea></label><p><input type=checkbox id=color '+(t.color?'checked':'')+'>Existing memory · full color</p><button class=dark id=commit>Save card</button>')
 $('swap').onclick=()=>upload(url=>{if(!$('editPreview'))return;photo=url;$('editPreview').src=url;$('color').checked=true},false)
 $('resetImage').onclick=()=>{photo=undefined;$('editPreview').src=src(i);$('color').checked=false}
 if(fromEditor)$('commit').insertAdjacentHTML('afterend','<button onclick="boardEditor()">Cancel</button>')
@@ -607,7 +655,7 @@ async function wallpaper(phone){
 async function book(){
  await ready()
  const rows=b.items.map((t,i)=>t&&!b.hide?.[i]?{t,i}:null).filter(Boolean)
- album.innerHTML='<section><small>2027 · PHOTO ALBUM</small><h1>'+esc(titleOf())+'</h1><p>'+esc(b.name)+'</p><img src="'+snapshot()+'"><p class=journal>'+esc(motto())+'</p><p>'+rows.filter(v=>completed(v.t)).length+' of '+rows.length+' goals developed</p></section>'+rows.map(({t,i},n)=>'<section><small>'+esc(topics[group(i)])+' &nbsp; / &nbsp; '+esc(t.date||'2027')+'</small><h2>'+esc(t.title)+'</h2>'+(actual(t)?compareHTML(t,i):'<img style="filter:'+filmFilter(t)+'" src="'+(t.pic||src(i))+'">')+t.tasks.map((s,j)=>'<p>'+(t.done[j]?'✓ ':'○ ')+esc(s)+'</p>').join('')+'<p>'+esc(t.note)+'</p><p class=journal>'+esc(completed(t)?t.reflection:'')+'</p>'+(n===rows.length-1?'<div class=end>The year is over. You’re still developing.</div>':'')+'</section>').join('')
+ album.innerHTML='<section><small>2027 · PHOTO ALBUM</small><h1>'+esc(titleOf())+'</h1><p>'+esc(b.name)+'</p><img src="'+snapshot()+'"><p class=journal>'+esc(motto())+'</p><p>'+rows.filter(v=>completed(v.t)).length+' of '+rows.length+' goals developed</p></section>'+rows.map(({t,i},n)=>'<section><small>'+esc(topics[group(i)])+' &nbsp; / &nbsp; '+esc(t.date||'2027')+'</small><h2>'+esc(t.title)+'</h2>'+(actual(t)?compareHTML(t,i):'<img style="filter:'+filmFilter(t)+'" src="'+(framed(t.pic)||src(i))+'">')+t.tasks.map((s,j)=>'<p>'+(t.done[j]?'✓ ':'○ ')+esc(s)+'</p>').join('')+'<p>'+esc(t.note)+'</p><p class=journal>'+esc(completed(t)?t.reflection:'')+'</p>'+(n===rows.length-1?'<div class=end>The year is over. You’re still developing.</div>':'')+'</section>').join('')
  await Promise.all([...album.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));d.close();setTimeout(()=>print(),120)
 }
 
@@ -623,10 +671,10 @@ function cleanBoard(raw){
   if(!Array.isArray(t.tasks)||!t.tasks.length)throw Error('Missing milestones.')
   const tasks=t.tasks.slice(0,80).map(s=>pick(s,340))
   return {title:pick(t.title,180),tasks,done:tasks.map((_,j)=>!!t.done?.[j]),note:pick(t.note),reflection:pick(t.reflection),color:!!t.color,paper:!!t.paper,pic:data(t.pic),memory:data(t.memory),date:pick(t.date,40)}
- }),pins:pins.map((_,i)=>data(raw.pins?.[i])),decor:[],layout:{},hide:{}}
+ }),pins:pins.map((_,i)=>data(raw.pins?.[i])),decor:[],pinNotes:{},layout:{},hide:{}}
  if(Array.isArray(raw.decor))result.decor=raw.decor.filter(v=>Number.isInteger(v)&&v>=0&&v<collection.length).slice(0,40)
  for(let i=0;i<26+result.decor.length;i++){
-  const q=raw.layout?.[i]
+  if(i>=18&&raw.pinNotes?.[i])result.pinNotes[i]=pick(raw.pinNotes[i],240);const q=raw.layout?.[i]
   if(Array.isArray(q)&&q.length===5&&q.every(Number.isFinite)&&q[2]>0&&q[2]<=600&&q[3]>0&&q[3]<=600)result.layout[i]=limit(q)
   if(raw.hide?.[i])result.hide[i]=true
  }
@@ -650,7 +698,7 @@ async function cloudMenu(){
  try{
  const state=await api('account')
  if(!state.signed){area.innerHTML='<a target="_top" href="/signin-with-chatgpt?return_to=%2F">Sign in with ChatGPT</a>';return}
- area.innerHTML=(own()?'<button class=dark id=cloudSave>Back up this board</button><button id=cloudShare>Create view-only link</button><p class=desc>Links include the board’s photos and reflections. Only people with site access can open them. Your tray stays on this device.</p>':'')+'<div id=cloudMsg></div><hr><small>SAVED COPIES & LINKS</small>'
+ area.innerHTML=(own()?'<button class=dark id=cloudSave>Back up this board</button><button id=cloudShare>Create view-only link</button><p class=desc>Links include the board’s photos, pin descriptions and reflections. Only people with site access can open them. Your tray stays on this device.</p>':'')+'<div id=cloudMsg></div><hr><small>SAVED COPIES & LINKS</small>'
  function run(button,f){button.onclick=async()=>{button.disabled=true;try{await f()}catch(e){if($('cloudMsg'))$('cloudMsg').textContent=e.message}finally{button.disabled=false}}}
  if(own()){
   run($('cloudSave'),async()=>{await api('save','POST',b);await cloudMenu()})
@@ -804,7 +852,7 @@ async function contact(rows,page){
 $('trayBtn').onclick=()=>tray()
 
 const readyPhotos=Object.values(memories).map(url=>{const im=imgs[url]=new Image();im.src=url;return im.decode()})
-Promise.all([base.decode(),sheet.decode(),second.decode(),logo.decode(),document.fonts.load('500 30px Caveat'),...readyPhotos]).then(async()=>{
+Promise.all([base.decode(),scenes.decode(),sheet.decode(),second.decode(),logo.decode(),document.fonts.load('500 30px Caveat'),...readyPhotos]).then(async()=>{
  wall.style.transition='none';paint();overview();wall.getBoundingClientRect();wall.style.transition=''
 
  if(!(await openLink())&&!d.open)playOrigin()

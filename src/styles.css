@@ -174,3 +174,7 @@ header div{flex-shrink:0}
 #editor{background:#efe0c6}
 @media(max-width:520px){#trayBtn{display:none}}
 @media(max-width:920px){#info{display:none}}
+#content .pinPreview{height:min(178px,23dvh);object-fit:contain;border:0;box-shadow:none;filter:drop-shadow(1px 3px 3px #3a210c4d)}
+.pinStory{white-space:pre-wrap;overflow-wrap:anywhere;font:500 24px/1.25 Caveat,Georgia}
+.pinActions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#pinNote{padding:10px;border:1px solid #b8a88e;border-radius:5px;background:#fffaf0;color:inherit}
